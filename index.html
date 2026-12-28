@@ -8,22 +8,22 @@
 <title>Protótipo Orbit Agenda — THE VAN</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#0a0a16; --bg2:#101024; --panel:#15152c; --panel2:#1d1d3a;
-    --line:#2b2b4d; --line2:#3e3e6b;
-    --cream:#eceaff; --muted:#a9a7cf; --faint:#7c7aa3;
-    --brass:#7c3aed; --brass2:#b79cff; --brass-ink:#ffffff;
-    --red:#0284c7; --green:#3f9e63; --wa:#075e54; --wa2:#128c7e; --wa-bg:#0b141a; --wa-bubble:#005c4b; --wa-in:#1f2c34;
+    --bg:#0a0908; --bg2:#100e0b; --panel:#1a1712; --panel2:#241f17;
+    --line:#38301f; --line2:#55482c;
+    --cream:#f3ead3; --muted:#c9bb9a; --faint:#9a8c6e;
+    --brass:#c9a227; --brass2:#e6c65c; --brass-ink:#1a1405;
+    --red:#a63a2e; --green:#3f9e63; --wa:#075e54; --wa2:#128c7e; --wa-bg:#0b141a; --wa-bubble:#005c4b; --wa-in:#1f2c34;
     --radius:16px;
   }
   *{box-sizing:border-box}
   html{-webkit-text-size-adjust:100%}
   body{
     margin:0; background:
-      radial-gradient(900px 500px at 85% -10%, rgba(139,92,246,.10), transparent 60%),
-      radial-gradient(700px 500px at -10% 110%, rgba(56,189,248,.08), transparent 60%),
+      radial-gradient(900px 500px at 85% -10%, rgba(201,162,39,.10), transparent 60%),
+      radial-gradient(700px 500px at -10% 110%, rgba(166,58,46,.08), transparent 60%),
       var(--bg);
     color:var(--cream); font-family:"Archivo",system-ui,sans-serif;
     padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
@@ -36,8 +36,8 @@
   .shell{max-width:1080px;margin:0 auto;padding:18px 16px 8px}
   .topbar{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
   .brand{display:flex;gap:12px;align-items:center;min-width:0}
-  .brand .mark{width:46px;height:46px;flex:0 0 auto;border:2px solid var(--brass);border-radius:50%;display:grid;place-items:center;background:#0d0d20}
-  .brand h1{font-family:"Space Grotesk","Archivo",sans-serif;font-weight:400;font-size:30px;letter-spacing:2.5px;margin:0;line-height:1}
+  .brand .mark{width:46px;height:46px;flex:0 0 auto;border:2px solid var(--brass);border-radius:50%;display:grid;place-items:center;background:#100e0b}
+  .brand h1{font-family:"Playfair Display",Georgia,serif;font-weight:400;font-size:30px;letter-spacing:2.5px;margin:0;line-height:1}
   .brand h1 span{color:var(--brass2)}
   .brand p{margin:3px 0 0;color:var(--muted);font-size:12.5px;letter-spacing:.4px}
   .pole{height:6px;border-radius:3px;margin:16px 0 0;
@@ -50,8 +50,8 @@
   .tab[aria-selected="true"] .n{background:rgba(0,0,0,.18);border-color:transparent;color:var(--brass-ink)}
   .tab .dot{width:8px;height:8px;border-radius:50%;background:var(--red);display:none}
   .tab.has-new .dot{display:block}
-  .brand .mark,.shop-head .mark{box-shadow:0 0 22px rgba(139,92,246,.35),inset 0 0 14px rgba(56,189,248,.18)}
-  .new-addr{display:inline-block;margin-top:12px;padding:8px 14px;border-radius:999px;border:1px solid rgba(56,189,248,.55);background:linear-gradient(90deg,rgba(124,58,237,.22),rgba(56,189,248,.16));color:var(--cream);font-size:13px;font-weight:700;box-shadow:0 0 16px rgba(56,189,248,.18)}
+  .brand .mark,.shop-head .mark{box-shadow:0 0 22px rgba(201,162,39,.35),inset 0 0 14px rgba(166,58,46,.18)}
+  .new-addr{display:inline-block;margin-top:12px;padding:8px 14px;border-radius:999px;border:1px solid rgba(166,58,46,.55);background:linear-gradient(90deg,rgba(124,58,237,.22),rgba(166,58,46,.16));color:var(--cream);font-size:13px;font-weight:700;box-shadow:0 0 16px rgba(166,58,46,.18)}
   .new-addr b{color:#7dd3fc}
   .reset{margin-left:auto;min-height:44px;padding:10px 16px;border-radius:999px;border:1px dashed var(--line2);background:transparent;color:var(--muted);font-weight:600;font-size:13.5px}
   .reset:hover{color:var(--cream);border-color:var(--brass)}
@@ -63,9 +63,9 @@
 
   /* ---------- phone ---------- */
   .phone-wrap{display:flex;justify-content:center}
-  .phone{width:min(412px,100%);background:#070712;border:1px solid var(--line2);border-radius:42px;padding:10px;box-shadow:0 30px 70px rgba(0,0,0,.55)}
+  .phone{width:min(412px,100%);background:#0a0908;border:1px solid var(--line2);border-radius:42px;padding:10px;box-shadow:0 30px 70px rgba(0,0,0,.55)}
   .screen{background:var(--bg2);border-radius:34px;overflow:hidden;display:flex;flex-direction:column;min-height:640px;max-height:820px}
-  .notch{height:26px;display:grid;place-items:center;background:#070712}
+  .notch{height:26px;display:grid;place-items:center;background:#0a0908}
   .notch i{width:110px;height:18px;background:#000;border-radius:0 0 12px 12px;display:block}
   .urlbar{margin:10px 14px 0;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:12.5px;color:var(--muted);display:flex;gap:7px;align-items:center;white-space:nowrap;overflow:hidden}
   .urlbar b{color:var(--cream);font-weight:600}
@@ -73,8 +73,8 @@
   .scroll::-webkit-scrollbar{width:0}
 
   .shop-head{text-align:center;padding:8px 0 4px}
-  .shop-head .mark{width:74px;height:74px;margin:0 auto;border:2px solid var(--brass);border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#221c4a,#0d0d20)}
-  .shop-head h2{font-family:"Space Grotesk","Archivo",sans-serif;font-weight:400;font-size:42px;letter-spacing:3px;margin:12px 0 0;line-height:1}
+  .shop-head .mark{width:74px;height:74px;margin:0 auto;border:2px solid var(--brass);border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#2a2113,#100e0b)}
+  .shop-head h2{font-family:"Playfair Display",Georgia,serif;font-weight:400;font-size:42px;letter-spacing:3px;margin:12px 0 0;line-height:1}
   .shop-head h2 span{color:var(--brass2)}
   .shop-head .sub{color:var(--muted);font-size:13px;margin-top:5px}
   .shop-head .hours{color:var(--faint);font-size:12px;margin-top:8px;line-height:1.6}
@@ -89,7 +89,7 @@
 
   .svc{display:flex;gap:14px;width:100%;text-align:left;background:var(--panel);border:1.5px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:10px;color:var(--cream);align-items:center;min-height:44px}
   .svc:hover{border-color:var(--line2)}
-  .svc.sel{border-color:var(--brass);background:linear-gradient(180deg,rgba(139,92,246,.12),rgba(139,92,246,.04))}
+  .svc.sel{border-color:var(--brass);background:linear-gradient(180deg,rgba(201,162,39,.12),rgba(201,162,39,.04))}
   .svc .ic{width:46px;height:46px;flex:0 0 auto;border-radius:12px;background:var(--panel2);border:1px solid var(--line);display:grid;place-items:center;color:var(--brass2)}
   .svc .grow{flex:1;min-width:0}
   .svc .name{font-weight:800;font-size:16px}
@@ -103,7 +103,7 @@
   .day{border:1.5px solid var(--line);background:var(--panel);color:var(--cream);border-radius:12px;padding:9px 2px 8px;text-align:center;min-height:58px}
   .day small{display:block;color:var(--faint);font-size:10.5px;font-weight:700;letter-spacing:.5px;text-transform:uppercase}
   .day b{display:block;font-size:17px;margin-top:2px}
-  .day.sel{border-color:var(--brass);background:rgba(139,92,246,.14)}
+  .day.sel{border-color:var(--brass);background:rgba(201,162,39,.14)}
   .day.sel small{color:var(--brass2)}
   .day:disabled{opacity:.38;cursor:not-allowed}
   .day .closed{display:block;font-size:9px;color:var(--faint);margin-top:1px}
@@ -139,14 +139,14 @@
 
   .success{text-align:center;padding-top:14px}
   .success .check{width:84px;height:84px;margin:6px auto 0;border-radius:50%;background:rgba(63,158,99,.15);border:2px solid var(--green);display:grid;place-items:center;color:#5fc98a}
-  .success h3{font-family:"Space Grotesk","Archivo",sans-serif;font-weight:400;font-size:34px;letter-spacing:2px;margin:16px 0 4px}
+  .success h3{font-family:"Playfair Display",Georgia,serif;font-weight:400;font-size:34px;letter-spacing:2px;margin:16px 0 4px}
   .success p{color:var(--muted);font-size:14.5px;line-height:1.6;margin:0 0 18px}
   .success .summary{text-align:left}
 
   /* ---------- owner ---------- */
   .owner{max-width:980px;margin:0 auto}
   .owner-head{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;margin-bottom:16px}
-  .owner-head h2{font-family:"Space Grotesk","Archivo",sans-serif;font-weight:400;font-size:38px;letter-spacing:2.5px;margin:0;line-height:1}
+  .owner-head h2{font-family:"Playfair Display",Georgia,serif;font-weight:400;font-size:38px;letter-spacing:2.5px;margin:0;line-height:1}
   .owner-head h2 span{color:var(--brass2)}
   .owner-head p{color:var(--muted);margin:6px 0 0;font-size:14px}
   .owner-actions{display:flex;gap:8px;flex-wrap:wrap}
@@ -164,7 +164,7 @@
   .oday small{display:block;color:var(--faint);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
   .oday b{display:block;font-size:15px;margin-top:2px}
   .oday em{display:block;font-style:normal;color:var(--brass2);font-size:11.5px;margin-top:2px}
-  .oday.sel{border-color:var(--brass);background:rgba(139,92,246,.13)}
+  .oday.sel{border-color:var(--brass);background:rgba(201,162,39,.13)}
   .oday:disabled{opacity:.38;cursor:not-allowed}
 
   .agenda{background:var(--panel);border:1px solid var(--line);border-radius:20px;overflow:hidden}
@@ -182,12 +182,12 @@
   .row-item.blocked{background:repeating-linear-gradient(45deg,transparent 0 12px,rgba(255,255,255,.022) 12px 24px)}
   .row-item.blocked .who{color:var(--muted)}
   .row-item.is-new{animation:flash 2.2s ease}
-  @keyframes flash{0%,60%{background:rgba(139,92,246,.20)}100%{background:transparent}}
+  @keyframes flash{0%,60%{background:rgba(201,162,39,.20)}100%{background:transparent}}
   .chip{font-size:10.5px;font-weight:800;letter-spacing:.5px;padding:3px 9px;border-radius:999px;text-transform:uppercase}
   .chip.ok{background:rgba(63,158,99,.18);color:#5fc98a;border:1px solid rgba(63,158,99,.45)}
-  .chip.wait{background:rgba(139,92,246,.14);color:var(--brass2);border:1px solid rgba(139,92,246,.45)}
+  .chip.wait{background:rgba(201,162,39,.14);color:var(--brass2);border:1px solid rgba(201,162,39,.45)}
   .chip.done{background:var(--panel2);color:var(--muted);border:1px solid var(--line2)}
-  .chip.bad{background:rgba(56,189,248,.16);color:#e88a76;border:1px solid rgba(56,189,248,.5)}
+  .chip.bad{background:rgba(166,58,46,.16);color:#e88a76;border:1px solid rgba(166,58,46,.5)}
   .chip.src{background:transparent;color:var(--faint);border:1px solid var(--line);text-transform:none;letter-spacing:0;font-weight:600}
   .row-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
   .mini{min-height:38px;padding:8px 13px;border-radius:9px;border:1px solid var(--line2);background:var(--panel2);color:var(--cream);font-size:13px;font-weight:700}
@@ -214,21 +214,21 @@
   .dash-note b{color:var(--muted)}
   .dash-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
   .kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
-  .kpi.hero{border-color:rgba(139,92,246,.55);background:linear-gradient(180deg,rgba(139,92,246,.13),rgba(139,92,246,.03))}
+  .kpi.hero{border-color:rgba(201,162,39,.55);background:linear-gradient(180deg,rgba(201,162,39,.13),rgba(201,162,39,.03))}
   .kpi .lbl{color:var(--muted);font-size:12.5px;font-weight:700}
   .kpi b{display:block;font-size:26px;line-height:1.1;margin-top:5px}
   .kpi.hero b{color:var(--brass2);font-size:29px}
   .kpi .sub{color:var(--faint);font-size:12px;margin-top:7px;line-height:1.5}
   .delta{display:inline-block;font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:999px;margin-top:8px;white-space:nowrap}
   .delta.up{background:rgba(63,158,99,.16);color:#5fc98a;border:1px solid rgba(63,158,99,.45)}
-  .delta.down{background:rgba(56,189,248,.16);color:#e88a76;border:1px solid rgba(56,189,248,.5)}
+  .delta.down{background:rgba(166,58,46,.16);color:#e88a76;border:1px solid rgba(166,58,46,.5)}
   .dash-panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:14px}
   .dash-panel h3{margin:0;font-size:16.5px}
   .dash-panel .panel-sub{color:var(--muted);font-size:13px;margin:4px 0 16px;line-height:1.55}
   .chart{display:flex;align-items:flex-end;gap:10px;height:190px}
   .chart .col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
   .chart .val{font-size:12.5px;font-weight:800;color:var(--cream);white-space:nowrap;margin-bottom:6px}
-  .chart .bar{width:100%;max-width:58px;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,#6d28d9,#1e3a8a);border:1px solid rgba(139,92,246,.35);border-bottom:0;min-height:6px}
+  .chart .bar{width:100%;max-width:58px;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,#8a6d1f,#1e3a8a);border:1px solid rgba(201,162,39,.35);border-bottom:0;min-height:6px}
   .chart .col.best .bar{background:linear-gradient(180deg,var(--brass2),var(--brass));border-color:var(--brass2)}
   .chart .col.best .val{color:var(--brass2)}
   .chart .col.today .bar{outline:2px solid rgba(236,234,255,.55);outline-offset:2px}
@@ -244,7 +244,7 @@
   .svc-row .top b{font-weight:800}
   .svc-row .top span{color:var(--muted);font-size:13px;text-align:right}
   .svc-track{height:10px;border-radius:5px;background:var(--panel2);overflow:hidden}
-  .svc-fill{height:100%;border-radius:5px;background:#6d28d9}
+  .svc-fill{height:100%;border-radius:5px;background:#8a6d1f}
   .svc-row.best .svc-fill{background:linear-gradient(90deg,var(--brass),var(--brass2))}
   .svc-row.best .top b{color:var(--brass2)}
   .cmp-row{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
@@ -272,7 +272,7 @@
   /* ---------- whatsapp ---------- */
   .wa-screen{background:var(--wa-bg);display:flex;flex-direction:column;min-height:640px;max-height:820px;border-radius:34px;overflow:hidden}
   .wa-head{background:#1f2c34;padding:12px 14px;display:flex;align-items:center;gap:11px}
-  .wa-head .avatar{width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#221c4a,#0d0d20);border:1.5px solid var(--brass);display:grid;place-items:center;flex:0 0 auto}
+  .wa-head .avatar{width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#2a2113,#100e0b);border:1.5px solid var(--brass);display:grid;place-items:center;flex:0 0 auto}
   .wa-head .who{flex:1;min-width:0}
   .wa-head .who b{display:block;font-size:16px;color:#e9edef;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .wa-head .who span{font-size:12.5px;color:#8696a0}
@@ -325,6 +325,20 @@
     .row-item .time{flex-basis:50px;font-size:15px}
   }
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+  /* fotos reais do estabelecimento */
+  .brand .mark,.shop-head .mark{overflow:hidden;padding:0}
+  .brand .mark img,.shop-head .mark img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+  .shop-cover{margin:2px 0 14px;border-radius:18px;overflow:hidden;border:1px solid var(--line2)}
+  .shop-cover img{width:100%;height:190px;object-fit:cover;display:block}
+  .galeria{margin:16px 0 2px;text-align:left}
+  .galeria h3{font-size:12.5px;letter-spacing:.7px;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  .galeria .faixa{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+  .galeria .faixa::-webkit-scrollbar{display:none}
+  .galeria figure{margin:0;flex:0 0 31%}
+  .galeria img{width:100%;height:104px;object-fit:cover;border-radius:12px;border:1px solid var(--line);display:block}
+  .galeria figcaption{font-size:11px;color:var(--faint);margin-top:4px;line-height:1.35}
+  .fotos-nota{font-size:11px;color:var(--faint);margin-top:6px}
 </style>
 </head>
 <body>
@@ -332,9 +346,7 @@
 <div class="shell">
   <div class="topbar">
     <div class="brand">
-      <div class="mark" aria-hidden="true">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#b79cff" stroke-width="1.8" stroke-linecap="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.5 7.8 20 19M8.5 16.2 20 5"/></svg>
-      </div>
+      <div class="mark" aria-hidden="true"><img src="assets/perfil.jpg" alt="Foto de perfil real de THE VAN no Instagram @thevan_barbeiro"></div>
       <div>
         <h1>THE <span>VAN</span></h1>
         <p>Protótipo Orbit Agenda · THE VAN EST. 2019 · @thevan_barbeiro · Jandira</p>
@@ -358,15 +370,14 @@
         <div class="screen">
           <div class="notch"><i></i></div>
           <div class="urlbar">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#7c7aa3" stroke-width="2.4"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#9a8c6e" stroke-width="2.4"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
             <span>agenda.orbitagenda.com.br/<b>thevan</b></span>
           </div>
           <div class="scroll" id="client-scroll">
 
+            <div class="shop-cover"><img src="assets/capa.jpg" alt="Logo real da THE VAN, est. 2019" style="object-fit:contain;background:#000;height:210px"></div>
             <div class="shop-head">
-              <div class="mark" aria-hidden="true">
-                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#b79cff" stroke-width="1.6" stroke-linecap="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.5 7.8 20 19M8.5 16.2 20 5"/></svg>
-              </div>
+              <div class="mark" aria-hidden="true"><img src="assets/perfil.jpg" alt="Foto de perfil real de THE VAN no Instagram @thevan_barbeiro"></div>
               <h2>THE <span>VAN</span></h2>
               <div class="sub">Barbearia do Vanes Machado · THE VAN EST. 2019<br>Jd. Monte Carlos, Jandira · @thevan_barbeiro</div>
               <div class="new-addr">📍 <b>Novo endereço:</b> Rua Maria José, 231</div>
@@ -376,6 +387,7 @@
               <svg width="16" height="16" viewBox="0 0 24 24" fill="#8b5cf6"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg>
             </div>
 
+            <div class="galeria"><h3>Conheça a casa</h3><div class="faixa"><figure><img src="assets/galeria-1.jpg" alt="Vanes Machado na bancada" loading="lazy"><figcaption>Vanes Machado na bancada</figcaption></figure><figure><img src="assets/galeria-2.jpg" alt="Novo endereço · Rua Maria José, 231" loading="lazy"><figcaption>Novo endereço · Rua Maria José, 231</figcaption></figure></div><div class="fotos-nota">Fotos reais do Instagram @thevan_barbeiro.</div></div>
             <div class="steps" id="client-steps"><i class="on"></i><i></i><i></i></div>
 
             <!-- passo 1 -->
@@ -540,7 +552,7 @@
           <div class="notch"><i></i></div>
           <div class="wa-head">
             <div class="avatar" aria-hidden="true">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#b79cff" stroke-width="1.8" stroke-linecap="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.5 7.8 20 19M8.5 16.2 20 5"/></svg>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e6c65c" stroke-width="1.8" stroke-linecap="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.5 7.8 20 19M8.5 16.2 20 5"/></svg>
             </div>
             <div class="who"><b>THE VAN</b><span>online · conta comercial</span></div>
             <div class="icons" aria-hidden="true">
