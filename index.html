@@ -1,0 +1,1253 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Protótipo Orbit Agenda — THE VAN</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0a16; --bg2:#101024; --panel:#15152c; --panel2:#1d1d3a;
+    --line:#2b2b4d; --line2:#3e3e6b;
+    --cream:#eceaff; --muted:#a9a7cf; --faint:#7c7aa3;
+    --brass:#7c3aed; --brass2:#b79cff; --brass-ink:#ffffff;
+    --red:#0284c7; --green:#3f9e63; --wa:#075e54; --wa2:#128c7e; --wa-bg:#0b141a; --wa-bubble:#005c4b; --wa-in:#1f2c34;
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:
+      radial-gradient(900px 500px at 85% -10%, rgba(139,92,246,.10), transparent 60%),
+      radial-gradient(700px 500px at -10% 110%, rgba(56,189,248,.08), transparent 60%),
+      var(--bg);
+    color:var(--cream); font-family:"Archivo",system-ui,sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  button,input,select{font:inherit}
+  button{cursor:pointer}
+  button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--brass2); outline-offset:2px}
+
+  /* ---------- shell ---------- */
+  .shell{max-width:1080px;margin:0 auto;padding:18px 16px 8px}
+  .topbar{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+  .brand{display:flex;gap:12px;align-items:center;min-width:0}
+  .brand .mark{width:46px;height:46px;flex:0 0 auto;border:2px solid var(--brass);border-radius:50%;display:grid;place-items:center;background:#0d0d20}
+  .brand h1{font-family:"Space Grotesk","Archivo",sans-serif;font-weight:400;font-size:30px;letter-spacing:2.5px;margin:0;line-height:1}
+  .brand h1 span{color:var(--brass2)}
+  .brand p{margin:3px 0 0;color:var(--muted);font-size:12.5px;letter-spacing:.4px}
+  .pole{height:6px;border-radius:3px;margin:16px 0 0;
+    background:repeating-linear-gradient(45deg,var(--brass) 0 14px,var(--cream) 14px 28px,#2563eb 28px 42px,#38bdf8 42px 56px);
+    opacity:.85}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:16px 0 6px;position:sticky;top:0;z-index:40;padding:10px 0;background:linear-gradient(180deg,rgba(10,10,22,.96) 78%,transparent)}
+  .tab{min-height:44px;padding:10px 16px;border-radius:999px;border:1px solid var(--line2);background:var(--panel);color:var(--muted);font-weight:700;font-size:14px;display:inline-flex;gap:8px;align-items:center}
+  .tab .n{width:20px;height:20px;border-radius:50%;background:var(--panel2);border:1px solid var(--line2);display:grid;place-items:center;font-size:11px;color:var(--cream)}
+  .tab[aria-selected="true"]{background:var(--brass);border-color:var(--brass);color:var(--brass-ink)}
+  .tab[aria-selected="true"] .n{background:rgba(0,0,0,.18);border-color:transparent;color:var(--brass-ink)}
+  .tab .dot{width:8px;height:8px;border-radius:50%;background:var(--red);display:none}
+  .tab.has-new .dot{display:block}
+  .brand .mark,.shop-head .mark{box-shadow:0 0 22px rgba(139,92,246,.35),inset 0 0 14px rgba(56,189,248,.18)}
+  .new-addr{display:inline-block;margin-top:12px;padding:8px 14px;border-radius:999px;border:1px solid rgba(56,189,248,.55);background:linear-gradient(90deg,rgba(124,58,237,.22),rgba(56,189,248,.16));color:var(--cream);font-size:13px;font-weight:700;box-shadow:0 0 16px rgba(56,189,248,.18)}
+  .new-addr b{color:#7dd3fc}
+  .reset{margin-left:auto;min-height:44px;padding:10px 16px;border-radius:999px;border:1px dashed var(--line2);background:transparent;color:var(--muted);font-weight:600;font-size:13.5px}
+  .reset:hover{color:var(--cream);border-color:var(--brass)}
+  .hint{color:var(--faint);font-size:13px;margin:8px 2px 0;line-height:1.5}
+  .hint b{color:var(--muted)}
+
+  .view{display:none;padding:18px 0 10px}
+  .view.active{display:block}
+
+  /* ---------- phone ---------- */
+  .phone-wrap{display:flex;justify-content:center}
+  .phone{width:min(412px,100%);background:#070712;border:1px solid var(--line2);border-radius:42px;padding:10px;box-shadow:0 30px 70px rgba(0,0,0,.55)}
+  .screen{background:var(--bg2);border-radius:34px;overflow:hidden;display:flex;flex-direction:column;min-height:640px;max-height:820px}
+  .notch{height:26px;display:grid;place-items:center;background:#070712}
+  .notch i{width:110px;height:18px;background:#000;border-radius:0 0 12px 12px;display:block}
+  .urlbar{margin:10px 14px 0;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:12.5px;color:var(--muted);display:flex;gap:7px;align-items:center;white-space:nowrap;overflow:hidden}
+  .urlbar b{color:var(--cream);font-weight:600}
+  .scroll{overflow-y:auto;padding:16px 18px 22px;flex:1}
+  .scroll::-webkit-scrollbar{width:0}
+
+  .shop-head{text-align:center;padding:8px 0 4px}
+  .shop-head .mark{width:74px;height:74px;margin:0 auto;border:2px solid var(--brass);border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#221c4a,#0d0d20)}
+  .shop-head h2{font-family:"Space Grotesk","Archivo",sans-serif;font-weight:400;font-size:42px;letter-spacing:3px;margin:12px 0 0;line-height:1}
+  .shop-head h2 span{color:var(--brass2)}
+  .shop-head .sub{color:var(--muted);font-size:13px;margin-top:5px}
+  .shop-head .hours{color:var(--faint);font-size:12px;margin-top:8px;line-height:1.6}
+  .rule{display:flex;align-items:center;gap:10px;margin:18px 0 4px;color:var(--brass)}
+  .rule::before,.rule::after{content:"";height:1px;background:var(--line2);flex:1}
+
+  .steps{display:flex;gap:6px;margin:14px 0 4px}
+  .steps i{height:4px;flex:1;border-radius:2px;background:var(--line)}
+  .steps i.on{background:var(--brass)}
+  .step-title{font-size:17px;font-weight:800;margin:14px 0 4px}
+  .step-sub{color:var(--muted);font-size:13.5px;margin:0 0 14px;line-height:1.5}
+
+  .svc{display:flex;gap:14px;width:100%;text-align:left;background:var(--panel);border:1.5px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:10px;color:var(--cream);align-items:center;min-height:44px}
+  .svc:hover{border-color:var(--line2)}
+  .svc.sel{border-color:var(--brass);background:linear-gradient(180deg,rgba(139,92,246,.12),rgba(139,92,246,.04))}
+  .svc .ic{width:46px;height:46px;flex:0 0 auto;border-radius:12px;background:var(--panel2);border:1px solid var(--line);display:grid;place-items:center;color:var(--brass2)}
+  .svc .grow{flex:1;min-width:0}
+  .svc .name{font-weight:800;font-size:16px}
+  .svc .desc{color:var(--muted);font-size:13px;margin-top:2px;line-height:1.45}
+  .svc .price{text-align:right;flex:0 0 auto}
+  .svc .price b{font-size:17px;color:var(--brass2)}
+  .svc .price span{display:block;color:var(--faint);font-size:12px;margin-top:2px}
+  .svc .tag{display:inline-block;background:var(--red);color:#fff;font-size:10.5px;font-weight:800;letter-spacing:.6px;padding:2px 8px;border-radius:999px;margin-left:8px;vertical-align:2px}
+
+  .days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:16px}
+  .day{border:1.5px solid var(--line);background:var(--panel);color:var(--cream);border-radius:12px;padding:9px 2px 8px;text-align:center;min-height:58px}
+  .day small{display:block;color:var(--faint);font-size:10.5px;font-weight:700;letter-spacing:.5px;text-transform:uppercase}
+  .day b{display:block;font-size:17px;margin-top:2px}
+  .day.sel{border-color:var(--brass);background:rgba(139,92,246,.14)}
+  .day.sel small{color:var(--brass2)}
+  .day:disabled{opacity:.38;cursor:not-allowed}
+  .day .closed{display:block;font-size:9px;color:var(--faint);margin-top:1px}
+
+  .slots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .slot{min-height:46px;border-radius:12px;border:1.5px solid var(--line2);background:var(--panel);color:var(--cream);font-weight:700;font-size:14.5px}
+  .slot:hover{border-color:var(--brass)}
+  .slot.sel{background:var(--brass);border-color:var(--brass);color:var(--brass-ink)}
+  .slot:disabled{background:transparent;border-color:var(--line);color:var(--faint);text-decoration:line-through;cursor:not-allowed;font-weight:500}
+  .legend{display:flex;gap:16px;color:var(--faint);font-size:12px;margin-top:12px;flex-wrap:wrap}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+  .empty-note{color:var(--muted);font-size:14px;background:var(--panel);border:1px dashed var(--line2);border-radius:12px;padding:16px;text-align:center;line-height:1.55}
+
+  .summary{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:16px}
+  .summary .row{display:flex;justify-content:space-between;gap:14px;padding:5px 0;font-size:14.5px}
+  .summary .row span{color:var(--muted)}
+  .summary .row b{text-align:right}
+  .summary .row.total{border-top:1px dashed var(--line2);margin-top:8px;padding-top:12px}
+  .summary .row.total b{color:var(--brass2);font-size:17px}
+  label.f{display:block;font-size:13px;font-weight:700;color:var(--muted);margin:0 0 7px}
+  .inp{width:100%;min-height:52px;background:var(--panel);border:1.5px solid var(--line2);border-radius:12px;color:var(--cream);padding:12px 14px;font-size:16px;margin-bottom:16px}
+  .inp::placeholder{color:var(--faint)}
+  .inp.err{border-color:var(--red)}
+  .err-msg{color:#e88a76;font-size:13px;margin:-8px 0 14px;display:none}
+  .no-signup{display:flex;gap:9px;align-items:flex-start;color:var(--muted);font-size:13px;line-height:1.5;background:rgba(63,158,99,.10);border:1px solid rgba(63,158,99,.35);border-radius:12px;padding:12px 14px;margin-bottom:16px}
+
+  .cta{width:100%;min-height:56px;border:0;border-radius:14px;background:var(--brass);color:var(--brass-ink);font-weight:800;font-size:16.5px}
+  .cta:hover{background:var(--brass2)}
+  .cta:disabled{opacity:.45;cursor:not-allowed}
+  .ghost{width:100%;min-height:50px;border-radius:14px;background:transparent;border:1.5px solid var(--line2);color:var(--cream);font-weight:700;font-size:15px;margin-top:10px}
+  .back{background:none;border:0;color:var(--muted);font-weight:700;font-size:14px;padding:8px 4px;min-height:40px}
+  .back:hover{color:var(--cream)}
+
+  .success{text-align:center;padding-top:14px}
+  .success .check{width:84px;height:84px;margin:6px auto 0;border-radius:50%;background:rgba(63,158,99,.15);border:2px solid var(--green);display:grid;place-items:center;color:#5fc98a}
+  .success h3{font-family:"Space Grotesk","Archivo",sans-serif;font-weight:400;font-size:34px;letter-spacing:2px;margin:16px 0 4px}
+  .success p{color:var(--muted);font-size:14.5px;line-height:1.6;margin:0 0 18px}
+  .success .summary{text-align:left}
+
+  /* ---------- owner ---------- */
+  .owner{max-width:980px;margin:0 auto}
+  .owner-head{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;margin-bottom:16px}
+  .owner-head h2{font-family:"Space Grotesk","Archivo",sans-serif;font-weight:400;font-size:38px;letter-spacing:2.5px;margin:0;line-height:1}
+  .owner-head h2 span{color:var(--brass2)}
+  .owner-head p{color:var(--muted);margin:6px 0 0;font-size:14px}
+  .owner-actions{display:flex;gap:8px;flex-wrap:wrap}
+  .btn{min-height:46px;padding:11px 18px;border-radius:12px;border:1.5px solid var(--line2);background:var(--panel);color:var(--cream);font-weight:700;font-size:14px}
+  .btn.primary{background:var(--brass);border-color:var(--brass);color:var(--brass-ink)}
+  .btn:hover{border-color:var(--brass)}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+  .stat b{display:block;font-size:27px;line-height:1}
+  .stat b.gold{color:var(--brass2)} .stat b.green{color:#5fc98a}
+  .stat span{display:block;color:var(--muted);font-size:12.5px;margin-top:6px;line-height:1.4}
+  .owner-days{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px;scrollbar-width:none}
+  .owner-days::-webkit-scrollbar{display:none}
+  .oday{flex:1 0 86px;border:1.5px solid var(--line);background:var(--panel);color:var(--cream);border-radius:12px;padding:10px 6px;text-align:center;min-height:62px}
+  .oday small{display:block;color:var(--faint);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+  .oday b{display:block;font-size:15px;margin-top:2px}
+  .oday em{display:block;font-style:normal;color:var(--brass2);font-size:11.5px;margin-top:2px}
+  .oday.sel{border-color:var(--brass);background:rgba(139,92,246,.13)}
+  .oday:disabled{opacity:.38;cursor:not-allowed}
+
+  .agenda{background:var(--panel);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+  .agenda-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .agenda-head b{font-size:16.5px}
+  .agenda-head span{color:var(--muted);font-size:13px}
+  .row-item{display:flex;gap:14px;padding:14px 18px;border-bottom:1px solid var(--line);align-items:flex-start}
+  .row-item:last-child{border-bottom:0}
+  .row-item .time{flex:0 0 58px;font-weight:800;font-size:16px;padding-top:2px}
+  .row-item .time small{display:block;color:var(--faint);font-weight:500;font-size:11.5px;margin-top:2px}
+  .row-item .body{flex:1;min-width:0}
+  .row-item .who{font-weight:800;font-size:15.5px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .row-item .what{color:var(--muted);font-size:13.5px;margin-top:3px;line-height:1.5}
+  .row-item.free .who{color:var(--faint);font-weight:600}
+  .row-item.blocked{background:repeating-linear-gradient(45deg,transparent 0 12px,rgba(255,255,255,.022) 12px 24px)}
+  .row-item.blocked .who{color:var(--muted)}
+  .row-item.is-new{animation:flash 2.2s ease}
+  @keyframes flash{0%,60%{background:rgba(139,92,246,.20)}100%{background:transparent}}
+  .chip{font-size:10.5px;font-weight:800;letter-spacing:.5px;padding:3px 9px;border-radius:999px;text-transform:uppercase}
+  .chip.ok{background:rgba(63,158,99,.18);color:#5fc98a;border:1px solid rgba(63,158,99,.45)}
+  .chip.wait{background:rgba(139,92,246,.14);color:var(--brass2);border:1px solid rgba(139,92,246,.45)}
+  .chip.done{background:var(--panel2);color:var(--muted);border:1px solid var(--line2)}
+  .chip.bad{background:rgba(56,189,248,.16);color:#e88a76;border:1px solid rgba(56,189,248,.5)}
+  .chip.src{background:transparent;color:var(--faint);border:1px solid var(--line);text-transform:none;letter-spacing:0;font-weight:600}
+  .row-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+  .mini{min-height:38px;padding:8px 13px;border-radius:9px;border:1px solid var(--line2);background:var(--panel2);color:var(--cream);font-size:13px;font-weight:700}
+  .mini:hover{border-color:var(--brass)}
+  .mini.good{border-color:rgba(63,158,99,.55);color:#5fc98a}
+  .mini.danger{color:#e88a76}
+  .mini:disabled{opacity:.4;cursor:not-allowed}
+
+  .form-panel{display:none;background:var(--panel);border:1.5px solid var(--brass);border-radius:20px;padding:20px;margin-bottom:16px}
+  .form-panel.open{display:block}
+  .form-panel h3{margin:0 0 4px;font-size:18px}
+  .form-panel p{color:var(--muted);font-size:13.5px;margin:0 0 16px;line-height:1.5}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .form-grid .full{grid-column:1/-1}
+  .form-panel .inp,.form-panel select.inp{margin-bottom:0}
+  .form-btns{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+  select.inp{appearance:none}
+
+  /* ---------- dashboard do dono ---------- */
+  .owner-tabs{display:flex;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:5px;margin-bottom:16px;max-width:480px}
+  .owner-tab{flex:1;min-height:44px;border:0;border-radius:10px;background:transparent;color:var(--muted);font-weight:800;font-size:14.5px;padding:10px}
+  .owner-tab[aria-pressed="true"]{background:var(--brass);color:var(--brass-ink)}
+  .dash-note{color:var(--faint);font-size:12.5px;margin:-4px 0 14px;line-height:1.55}
+  .dash-note b{color:var(--muted)}
+  .dash-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+  .kpi.hero{border-color:rgba(139,92,246,.55);background:linear-gradient(180deg,rgba(139,92,246,.13),rgba(139,92,246,.03))}
+  .kpi .lbl{color:var(--muted);font-size:12.5px;font-weight:700}
+  .kpi b{display:block;font-size:26px;line-height:1.1;margin-top:5px}
+  .kpi.hero b{color:var(--brass2);font-size:29px}
+  .kpi .sub{color:var(--faint);font-size:12px;margin-top:7px;line-height:1.5}
+  .delta{display:inline-block;font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:999px;margin-top:8px;white-space:nowrap}
+  .delta.up{background:rgba(63,158,99,.16);color:#5fc98a;border:1px solid rgba(63,158,99,.45)}
+  .delta.down{background:rgba(56,189,248,.16);color:#e88a76;border:1px solid rgba(56,189,248,.5)}
+  .dash-panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:14px}
+  .dash-panel h3{margin:0;font-size:16.5px}
+  .dash-panel .panel-sub{color:var(--muted);font-size:13px;margin:4px 0 16px;line-height:1.55}
+  .chart{display:flex;align-items:flex-end;gap:10px;height:190px}
+  .chart .col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+  .chart .val{font-size:12.5px;font-weight:800;color:var(--cream);white-space:nowrap;margin-bottom:6px}
+  .chart .bar{width:100%;max-width:58px;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,#6d28d9,#1e3a8a);border:1px solid rgba(139,92,246,.35);border-bottom:0;min-height:6px}
+  .chart .col.best .bar{background:linear-gradient(180deg,var(--brass2),var(--brass));border-color:var(--brass2)}
+  .chart .col.best .val{color:var(--brass2)}
+  .chart .col.today .bar{outline:2px solid rgba(236,234,255,.55);outline-offset:2px}
+  .chart-axis{display:flex;gap:10px;border-top:1px solid var(--line2);padding-top:9px}
+  .chart-axis .col{flex:1;text-align:center;min-width:0}
+  .chart-axis .dow{font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.4px}
+  .chart-axis .dow span{color:var(--brass2)}
+  .chart-axis small{display:block;color:var(--faint);font-size:11px;margin-top:2px;line-height:1.5;white-space:nowrap}
+  .dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .svc-row{margin-bottom:14px}
+  .svc-row:last-child{margin-bottom:2px}
+  .svc-row .top{display:flex;justify-content:space-between;gap:10px;font-size:14px;margin-bottom:6px;flex-wrap:wrap}
+  .svc-row .top b{font-weight:800}
+  .svc-row .top span{color:var(--muted);font-size:13px;text-align:right}
+  .svc-track{height:10px;border-radius:5px;background:var(--panel2);overflow:hidden}
+  .svc-fill{height:100%;border-radius:5px;background:#6d28d9}
+  .svc-row.best .svc-fill{background:linear-gradient(90deg,var(--brass),var(--brass2))}
+  .svc-row.best .top b{color:var(--brass2)}
+  .cmp-row{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .cmp-row:last-child{border-bottom:0;padding-bottom:2px}
+  .cmp-row .what{color:var(--muted)}
+  .cmp-row .nums{text-align:right}
+  .cmp-row .nums b{display:block;font-size:15px}
+  .cmp-row .nums small{color:var(--faint);font-size:11.5px}
+  .cmp-row .delta{margin-top:0}
+  .insights{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .insight{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:15px;font-size:13.5px;line-height:1.6;color:var(--muted)}
+  .insight b{color:var(--cream)}
+  .insight .ic{color:var(--brass2);margin-bottom:8px;display:block}
+  @media (max-width:640px){
+    .dash-kpis{grid-template-columns:1fr 1fr}
+    .dash-grid{grid-template-columns:1fr}
+    .insights{grid-template-columns:1fr}
+    .chart{gap:6px;height:165px}
+    .chart .val{font-size:11px}
+    .chart-axis{gap:6px}
+    .kpi b{font-size:23px}
+    .kpi.hero b{font-size:25px}
+  }
+
+  /* ---------- whatsapp ---------- */
+  .wa-screen{background:var(--wa-bg);display:flex;flex-direction:column;min-height:640px;max-height:820px;border-radius:34px;overflow:hidden}
+  .wa-head{background:#1f2c34;padding:12px 14px;display:flex;align-items:center;gap:11px}
+  .wa-head .avatar{width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#221c4a,#0d0d20);border:1.5px solid var(--brass);display:grid;place-items:center;flex:0 0 auto}
+  .wa-head .who{flex:1;min-width:0}
+  .wa-head .who b{display:block;font-size:16px;color:#e9edef;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .wa-head .who span{font-size:12.5px;color:#8696a0}
+  .wa-head .icons{color:#aebac1;display:flex;gap:18px}
+  .wa-chat{flex:1;overflow-y:auto;padding:16px 12px 8px;
+    background:
+      radial-gradient(rgba(255,255,255,.035) 1px, transparent 1.4px) 0 0/22px 22px,
+      #0b141a}
+  .wa-chat::-webkit-scrollbar{width:0}
+  .wa-day{text-align:center;margin:2px 0 14px}
+  .wa-day span{background:#182229;color:#8696a0;font-size:11.5px;font-weight:600;padding:5px 12px;border-radius:8px}
+  .wa-crypt{max-width:88%;margin:0 auto 14px;background:#182229;border-radius:10px;color:#ffd279;font-size:12px;line-height:1.5;padding:9px 12px;text-align:center}
+  .msg{max-width:84%;border-radius:10px;padding:9px 11px 7px;margin-bottom:8px;font-size:14.5px;line-height:1.5;color:#e9edef;box-shadow:0 1px 1px rgba(0,0,0,.35);position:relative;word-wrap:break-word}
+  .msg.in{background:var(--wa-in);border-top-left-radius:2px;margin-right:auto}
+  .msg.out{background:var(--wa-bubble);border-top-right-radius:2px;margin-left:auto}
+  .msg .meta{display:block;text-align:right;font-size:11px;color:rgba(233,237,239,.6);margin-top:4px}
+  .msg .meta .ticks{color:#53bdeb;letter-spacing:-3px;margin-left:3px}
+  .msg b{color:#fff}
+  .msg .auto-tag{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.6px;color:#0b141a;background:var(--brass2);border-radius:4px;padding:1.5px 6px;margin-bottom:6px;text-transform:uppercase}
+  .wa-btns{max-width:84%;margin:-2px auto 12px 0;display:flex;flex-direction:column;gap:2px}
+  .wa-btn{background:#1f2c34;color:#00a884;border:0;border-radius:9px;min-height:46px;font-weight:700;font-size:14.5px;padding:11px}
+  .wa-btn:hover{background:#26363f}
+  .wa-btn:disabled{color:#5c6b73;cursor:default}
+  .wa-btn.cancel{color:#f15c6d}
+  .wa-empty{text-align:center;color:#8696a0;padding:34px 22px;line-height:1.65;font-size:14.5px}
+  .wa-empty b{color:#e9edef}
+  .wa-inputbar{background:#1f2c34;margin:8px 10px calc(10px + max(env(safe-area-inset-bottom,0px),0px));border-radius:26px;padding:13px 18px;color:#8696a0;font-size:14.5px;display:flex;justify-content:space-between;align-items:center}
+  .wa-sim{padding:12px 14px 2px;background:transparent}
+  .wa-sim .cta{background:var(--wa2);color:#fff}
+  .wa-sim .cta:hover{background:#0f7a6d}
+  .wa-sim p{color:#8696a0;font-size:12px;text-align:center;margin:9px 4px 4px;line-height:1.5}
+
+  footer{max-width:1080px;margin:14px auto 0;padding:16px;border-top:1px solid var(--line);color:var(--faint);font-size:12.5px;line-height:1.65;text-align:center}
+  footer b{color:var(--muted)}
+
+  .toast{position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));transform:translate(-50%,80px);background:var(--cream);color:#12122a;font-weight:700;font-size:14px;padding:13px 20px;border-radius:999px;box-shadow:0 14px 40px rgba(0,0,0,.5);opacity:0;transition:.35s ease;z-index:50;max-width:92vw;text-align:center;pointer-events:none}
+  .toast.show{transform:translate(-50%,0);opacity:1}
+
+  @media (max-width:640px){
+    .shell{padding:14px 10px 4px}
+    .brand h1{font-size:25px}
+    .phone{border-radius:30px;padding:6px}
+    .screen,.wa-screen{border-radius:25px;min-height:600px}
+    .stats{grid-template-columns:1fr 1fr}
+    .form-grid{grid-template-columns:1fr}
+    .reset{margin-left:0}
+    .tabs{gap:6px}
+    .tab{padding:9px 13px;font-size:13.5px}
+    .row-item{padding:13px 14px;gap:10px}
+    .row-item .time{flex-basis:50px;font-size:15px}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <div class="topbar">
+    <div class="brand">
+      <div class="mark" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#b79cff" stroke-width="1.8" stroke-linecap="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.5 7.8 20 19M8.5 16.2 20 5"/></svg>
+      </div>
+      <div>
+        <h1>THE <span>VAN</span></h1>
+        <p>Protótipo Orbit Agenda · THE VAN EST. 2019 · @thevan_barbeiro · Jandira</p>
+      </div>
+    </div>
+  </div>
+  <div class="pole" aria-hidden="true"></div>
+
+  <nav class="tabs" role="tablist" aria-label="Telas do protótipo">
+    <button class="tab" role="tab" id="tab-cliente" aria-selected="true" data-view="cliente"><span class="n">1</span>Tela do cliente</button>
+    <button class="tab" role="tab" id="tab-dono" aria-selected="false" data-view="dono"><span class="n">2</span>Tela do dono<span class="dot"></span></button>
+    <button class="tab" role="tab" id="tab-whats" aria-selected="false" data-view="whats"><span class="n">3</span>WhatsApp<span class="dot"></span></button>
+    <button class="reset" id="btn-reset" type="button">↺ Reiniciar apresentação</button>
+  </nav>
+  <p class="hint">Roteiro da demo: <b>agende como cliente</b> na tela 1 → veja cair na <b>agenda do dono</b> e subir no <b>dashboard da semana</b> na tela 2 → mostre a <b>confirmação e o lembrete no WhatsApp</b> na tela 3. As três telas compartilham a mesma agenda.</p>
+
+  <!-- ================= CLIENTE ================= -->
+  <section class="view active" id="view-cliente" aria-label="Tela do cliente">
+    <div class="phone-wrap">
+      <div class="phone">
+        <div class="screen">
+          <div class="notch"><i></i></div>
+          <div class="urlbar">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#7c7aa3" stroke-width="2.4"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+            <span>agenda.orbitagenda.com.br/<b>thevan</b></span>
+          </div>
+          <div class="scroll" id="client-scroll">
+
+            <div class="shop-head">
+              <div class="mark" aria-hidden="true">
+                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#b79cff" stroke-width="1.6" stroke-linecap="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.5 7.8 20 19M8.5 16.2 20 5"/></svg>
+              </div>
+              <h2>THE <span>VAN</span></h2>
+              <div class="sub">Barbearia do Vanes Machado · THE VAN EST. 2019<br>Jd. Monte Carlos, Jandira · @thevan_barbeiro</div>
+              <div class="new-addr">📍 <b>Novo endereço:</b> Rua Maria José, 231</div>
+              <div class="hours">Seg a sex · 9h às 19h &nbsp;|&nbsp; Sáb · 9h às 17h<br>Dom · fechado</div>
+            </div>
+            <div class="rule" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="#8b5cf6"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg>
+            </div>
+
+            <div class="steps" id="client-steps"><i class="on"></i><i></i><i></i></div>
+
+            <!-- passo 1 -->
+            <div id="step-1">
+              <div class="step-title">O que vai ser hoje?</div>
+              <p class="step-sub">Escolha o serviço. Sem cadastro, sem baixar aplicativo.</p>
+              <div id="svc-list"></div>
+              <button class="cta" id="btn-to-step2" disabled>Escolher dia e horário</button>
+            </div>
+
+            <!-- passo 2 -->
+            <div id="step-2" hidden>
+              <button class="back" id="back-to-1" type="button">← Trocar serviço</button>
+              <div class="step-title">Dia e horário</div>
+              <p class="step-sub" id="step2-sub"></p>
+              <div class="days" id="day-list"></div>
+              <div id="slot-area"></div>
+              <div class="legend">
+                <span><i style="background:var(--panel);border:1.5px solid var(--line2)"></i>Livre</span>
+                <span><i style="background:transparent;border:1.5px solid var(--line)"></i><s>Ocupado</s></span>
+              </div>
+              <div style="height:16px"></div>
+              <button class="cta" id="btn-to-step3" disabled>Continuar</button>
+            </div>
+
+            <!-- passo 3 -->
+            <div id="step-3" hidden>
+              <button class="back" id="back-to-2" type="button">← Trocar horário</button>
+              <div class="step-title">Quase lá</div>
+              <p class="step-sub">Só seu nome e WhatsApp pra confirmar e te lembrar na véspera.</p>
+              <div class="summary" id="confirm-summary"></div>
+              <label class="f" for="inp-name">Seu nome</label>
+              <input class="inp" id="inp-name" type="text" placeholder="Ex.: Rafael Souza" autocomplete="name">
+              <label class="f" for="inp-phone">WhatsApp (com DDD)</label>
+              <input class="inp" id="inp-phone" type="tel" inputmode="tel" placeholder="(11) 98765-4321" autocomplete="tel">
+              <div class="err-msg" id="form-err"></div>
+              <div class="no-signup">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5fc98a" stroke-width="2" stroke-linecap="round" style="flex:0 0 auto;margin-top:1px"><path d="M20 6 9 17l-5-5"/></svg>
+                <span>Sem cadastro e sem senha. A confirmação chega no seu WhatsApp na hora.</span>
+              </div>
+              <button class="cta" id="btn-confirm">Confirmar agendamento</button>
+            </div>
+
+            <!-- sucesso -->
+            <div id="step-4" hidden>
+              <div class="success">
+                <div class="check">
+                  <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                </div>
+                <h3>HORÁRIO RESERVADO!</h3>
+                <p id="success-text"></p>
+                <div class="summary" id="success-summary"></div>
+                <button class="cta" id="btn-goto-whats">Ver a confirmação no WhatsApp →</button>
+                <button class="ghost" id="btn-goto-dono">Ver na agenda do dono</button>
+                <button class="ghost" id="btn-again">Fazer outro agendamento</button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= DONO ================= -->
+  <section class="view" id="view-dono" aria-label="Tela do dono">
+    <div class="owner">
+      <div class="owner-head">
+        <div>
+          <h2>AGENDA DO <span>DONO</span></h2>
+          <p>THE VAN · Vanes Machado · novo endereço: Rua Maria José, 231 — Jd. Monte Carlos, Jandira<br>Link de agendamento: <b style="color:var(--cream)">agenda.orbitagenda.com.br/thevan</b></p>
+        </div>
+        <div class="owner-actions">
+          <button class="btn" id="btn-open-block" type="button">Bloquear horário</button>
+          <button class="btn primary" id="btn-open-manual" type="button">+ Lançar agendamento</button>
+        </div>
+      </div>
+
+      <div class="owner-tabs" role="group" aria-label="Agenda ou dashboard">
+        <button class="owner-tab" id="owntab-agenda" type="button" aria-pressed="true">Agenda do dia</button>
+        <button class="owner-tab" id="owntab-dash" type="button" aria-pressed="false">Dashboard da semana</button>
+      </div>
+
+      <div id="owner-agenda-wrap">
+      <div class="form-panel" id="manual-panel">
+        <h3>Lançar agendamento manual</h3>
+        <p>Cliente ligou ou chamou no balcão? Lance aqui e o horário some da página de agendamento na hora.</p>
+        <div class="form-grid">
+          <div><label class="f" for="m-name">Nome do cliente</label><input class="inp" id="m-name" type="text" placeholder="Ex.: Carlos Mendes"></div>
+          <div><label class="f" for="m-phone">WhatsApp (opcional)</label><input class="inp" id="m-phone" type="tel" inputmode="tel" placeholder="(11) 98765-4321"></div>
+          <div><label class="f" for="m-service">Serviço</label><select class="inp" id="m-service"></select></div>
+          <div><label class="f" for="m-time">Horário livre</label><select class="inp" id="m-time"></select></div>
+        </div>
+        <div class="err-msg" id="m-err" style="margin-top:12px"></div>
+        <div class="form-btns">
+          <button class="btn primary" id="btn-save-manual" type="button">Salvar na agenda</button>
+          <button class="btn" id="btn-cancel-manual" type="button">Cancelar</button>
+        </div>
+      </div>
+
+      <div class="form-panel" id="block-panel">
+        <h3>Bloquear horário</h3>
+        <p>Almoço, compromisso ou folga: o horário bloqueado não aparece como livre pro cliente.</p>
+        <div class="form-grid">
+          <div><label class="f" for="b-time">A partir de</label><select class="inp" id="b-time"></select></div>
+          <div><label class="f" for="b-dur">Duração</label>
+            <select class="inp" id="b-dur">
+              <option value="30">30 minutos</option>
+              <option value="60" selected>1 hora</option>
+              <option value="90">1h30</option>
+              <option value="120">2 horas</option>
+            </select>
+          </div>
+          <div class="full"><label class="f" for="b-reason">Motivo (só você vê)</label><input class="inp" id="b-reason" type="text" placeholder="Ex.: Almoço"></div>
+        </div>
+        <div class="err-msg" id="b-err" style="margin-top:12px"></div>
+        <div class="form-btns">
+          <button class="btn primary" id="btn-save-block" type="button">Bloquear</button>
+          <button class="btn" id="btn-cancel-block" type="button">Cancelar</button>
+        </div>
+      </div>
+
+      <div class="stats" id="owner-stats"></div>
+      <div class="owner-days" id="owner-days"></div>
+      <div class="agenda">
+        <div class="agenda-head"><b id="agenda-title"></b><span id="agenda-sub"></span></div>
+        <div id="agenda-list"></div>
+      </div>
+      </div><!-- /owner-agenda-wrap -->
+
+      <div id="owner-dash" hidden>
+        <p class="dash-note"><b id="dash-week-label"></b> · Números de demonstração — agendamentos feitos nesta apresentação entram na conta na hora.</p>
+        <div class="dash-kpis" id="dash-kpis"></div>
+        <div class="dash-panel">
+          <h3>Ganhos por dia</h3>
+          <p class="panel-sub">Receita de cada dia, respeitando o horário de funcionamento da casa (seg–sex 9h–19h · sáb 9h–17h). Domingo a barbearia fecha — e o cliente nem consegue escolher esse dia.</p>
+          <div class="chart" id="dash-chart" role="img" aria-label="Gráfico de barras com a receita de segunda a sábado"></div>
+          <div class="chart-axis" id="dash-axis"></div>
+        </div>
+        <div class="dash-grid">
+          <div class="dash-panel">
+            <h3>Serviço mais vendido</h3>
+            <p class="panel-sub" id="dash-best-svc"></p>
+            <div id="dash-services"></div>
+          </div>
+          <div class="dash-panel">
+            <h3>Comparado à semana anterior</h3>
+            <p class="panel-sub">Semana passada, também de segunda a sábado.</p>
+            <div id="dash-compare"></div>
+          </div>
+        </div>
+        <div class="insights" id="dash-insights"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= WHATSAPP ================= -->
+  <section class="view" id="view-whats" aria-label="Tela do WhatsApp">
+    <div class="phone-wrap">
+      <div class="phone">
+        <div class="wa-screen">
+          <div class="notch"><i></i></div>
+          <div class="wa-head">
+            <div class="avatar" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#b79cff" stroke-width="1.8" stroke-linecap="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.5 7.8 20 19M8.5 16.2 20 5"/></svg>
+            </div>
+            <div class="who"><b>THE VAN</b><span>online · conta comercial</span></div>
+            <div class="icons" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11l-4 4z"/></svg>
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z"/></svg>
+            </div>
+          </div>
+          <div class="wa-chat" id="wa-chat"></div>
+          <div class="wa-sim" id="wa-sim"></div>
+          <div class="wa-inputbar"><span>Mensagem</span>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="#8696a0"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11h-2z"/></svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<footer>
+  <b>Protótipo de demonstração Orbit Agenda</b> — clientes, horários ocupados, preços e números do dashboard são fictícios (valores ilustrativos) e nenhuma mensagem real de WhatsApp é enviada.<br>
+  THE VAN · Vanes Machado · novo endereço: Rua Maria José, 231 — Jd. Monte Carlos, Jandira · @thevan_barbeiro · horários exibidos: seg–sex 9h–19h · sáb 9h–17h.
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------------- dados base ---------------- */
+  var SERVICES = [
+    { id:"corte", name:"Corte", desc:"Degradê, social ou na tesoura — do seu jeito, sem fila.", price:35, dur:40,
+      icon:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.5 7.8 20 19M8.5 16.2 20 5"/></svg>' },
+    { id:"barba", name:"Barba", desc:"Navalha, acabamento na régua e aquele trato no visual.", price:25, dur:30,
+      icon:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17 14.5 5.5a2.1 2.1 0 0 1 3 0l1 1a2.1 2.1 0 0 1 0 3L7 21H3v-4z"/><path d="m13 7 4 4"/></svg>' },
+    { id:"combo", name:"Combo Corte + Barba", desc:"Corte + barba: sai da cadeira pronto pra qualquer rolê.", price:55, dur:60, tag:"MAIS PEDIDO",
+      icon:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"/></svg>' },
+    { id:"sobrancelha", name:"Sobrancelha", desc:"Desenho e limpeza rápida pra fechar o visual.", price:15, dur:15,
+      icon:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14c3-4.5 7-6.5 10-6.5S19 9 21 11"/><path d="M5 18c2.5-2.6 5.5-4 8.5-4"/></svg>' }
+  ];
+  var HOURS = { 0:null, 1:[540,1140], 2:[540,1140], 3:[540,1140], 4:[540,1140], 5:[540,1140], 6:[540,1020] }; // min — seg–sex 9h–19h, sáb 9h–17h
+  var WD = ["dom","seg","ter","qua","qui","sex","sáb"];
+  var WD_FULL = ["domingo","segunda-feira","terça-feira","quarta-feira","quinta-feira","sexta-feira","sábado"];
+  var MON = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+  var SEED_NAMES = ["Carlos Mendes","Felipe Rocha","Anderson Silva","Bruno Carvalho","Diego Santos","Marcos Vinícius","Thiago Almeida","Lucas Ferreira","Gabriel Costa","Renan Oliveira","Paulo Henrique","Vinícius Ramos","Eduardo Lima","Caio Martins","Rodrigo Pires"];
+
+  function pad(n){ return (n<10?"0":"")+n; }
+  function iso(d){ return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
+  function parseIso(s){ var p=s.split("-"); return new Date(+p[0],+p[1]-1,+p[2]); }
+  function fmtTime(min){ return pad(Math.floor(min/60))+":"+pad(min%60); }
+  function fmtMoney(v){ return "R$ "+v.toFixed(2).replace(".",","); }
+  function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+  function svc(id){ for(var i=0;i<SERVICES.length;i++) if(SERVICES[i].id===id) return SERVICES[i]; return SERVICES[0]; }
+  function dayLabel(d){ return WD[d.getDay()]+" "+d.getDate()+" de "+MON[d.getMonth()]; }
+  function dayLabelFull(d){ return WD_FULL[d.getDay()]+", "+d.getDate()+" de "+MON[d.getMonth()]; }
+
+  var days = [];
+  (function(){ var t=new Date(); t.setHours(0,0,0,0);
+    for(var i=0;i<7;i++){ var d=new Date(t); d.setDate(t.getDate()+i); days.push(d); } })();
+
+  /* ---------------- estado ---------------- */
+  var bookings, blocks, waMessages, waBookingId, reminderSent, seq;
+  var sel = { service:null, date:null, time:null };
+  var ownerDate = null, highlightId = null;
+
+  function hashCode(s){ var h=0; for(var i=0;i<s.length;i++){ h=(h*31 + s.charCodeAt(i))|0; } return Math.abs(h); }
+
+  function seed(){
+    bookings=[]; blocks=[]; waMessages=[]; waBookingId=null; reminderSent=false; seq=1;
+    sel={service:null,date:null,time:null}; highlightId=null;
+    days.forEach(function(d,di){
+      var h=HOURS[d.getDay()]; if(!h) return;
+      var rnd=hashCode(iso(d));
+      var count = d.getDay()===6 ? 6 : (d.getDay()===5 ? 6 : 4);
+      var used={};
+      for(var k=0;k<count;k++){
+        rnd=(rnd*1103515245+12345)%2147483648;
+        var slotsTotal=Math.floor((h[1]-h[0]-60)/30);
+        var start=h[0]+ (rnd%slotsTotal)*30;
+        if(used[start]) continue;
+        var s=SERVICES[rnd%SERVICES.length];
+        if(start+s.dur>h[1]) continue;
+        var clash=bookings.some(function(b){ return b.date===iso(d) && start < b.start+svc(b.service).dur && b.start < start+s.dur; });
+        if(clash) continue;
+        used[start]=true;
+        bookings.push({ id:"seed"+(seq++), date:iso(d), start:start, service:s.id,
+          name:SEED_NAMES[(rnd>>3)%SEED_NAMES.length], phone:"(11) 9"+pad(6000+(rnd%3999))+"-"+pad(1000+(rnd%9000)),
+          status:"confirmado", origin:(rnd%2?"online":"manual"), waConfirmed:(rnd%3!==0) });
+      }
+      if(di===0 || d.getDay()===5){
+        blocks.push({ id:"blk"+(seq++), date:iso(d), start:12*60, dur:60, reason:"Almoço" });
+      }
+    });
+    ownerDate = iso(days[0].getDay()===0 ? days[1] : days[0]);
+    sel.date = ownerDate;
+  }
+
+  function activeOn(dateIso){
+    return bookings.filter(function(b){ return b.date===dateIso && (b.status==="confirmado"||b.status==="atendido"); });
+  }
+  function isFree(dateIso, start, dur){
+    var end=start+dur;
+    var clashB=activeOn(dateIso).some(function(b){ return start < b.start+svc(b.service).dur && b.start < end; });
+    var clashK=blocks.some(function(k){ return k.date===dateIso && start < k.start+k.dur && k.start < end; });
+    return !clashB && !clashK;
+  }
+  function slotStarts(dateIso, dur){
+    var d=parseIso(dateIso), h=HOURS[d.getDay()]; if(!h) return [];
+    var out=[]; var now=new Date();
+    for(var t=h[0]; t+dur<=h[1]; t+=30){
+      var past = iso(now)===dateIso && t <= now.getHours()*60+now.getMinutes();
+      out.push({ start:t, free:!past && isFree(dateIso,t,dur), past:past });
+    }
+    return out;
+  }
+
+  /* ---------------- toast / tabs ---------------- */
+  var toastTimer=null;
+  function toast(msg){
+    var el=document.getElementById("toast");
+    el.textContent=msg; el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer=setTimeout(function(){ el.classList.remove("show"); }, 3200);
+  }
+  function showView(name){
+    document.querySelectorAll(".tab[data-view]").forEach(function(t){
+      var on=t.getAttribute("data-view")===name;
+      t.setAttribute("aria-selected", on?"true":"false");
+      if(on) t.classList.remove("has-new");
+    });
+    ["cliente","dono","whats"].forEach(function(v){
+      document.getElementById("view-"+v).classList.toggle("active", v===name);
+    });
+    if(name==="dono") renderOwner();
+    if(name==="whats") renderWhats(true);
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
+  document.querySelectorAll(".tab[data-view]").forEach(function(t){
+    t.addEventListener("click",function(){ showView(t.getAttribute("data-view")); });
+  });
+  function markNew(view){
+    var t=document.getElementById("tab-"+view);
+    if(t.getAttribute("aria-selected")!=="true") t.classList.add("has-new");
+  }
+
+  /* ---------------- cliente ---------------- */
+  function setStep(n){
+    [1,2,3,4].forEach(function(i){ document.getElementById("step-"+i).hidden = i!==n; });
+    var bars=document.querySelectorAll("#client-steps i");
+    bars.forEach(function(b,i){ b.classList.toggle("on", i<Math.min(n,3)); });
+    document.getElementById("client-scroll").scrollTop=0;
+  }
+  function renderServices(){
+    document.getElementById("svc-list").innerHTML = SERVICES.map(function(s){
+      return '<button type="button" class="svc'+(sel.service===s.id?" sel":"")+'" data-svc="'+s.id+'" aria-pressed="'+(sel.service===s.id)+'">'
+        + '<span class="ic">'+s.icon+'</span>'
+        + '<span class="grow"><span class="name">'+esc(s.name)+(s.tag?'<span class="tag">'+s.tag+'</span>':"")+'</span>'
+        + '<span class="desc" style="display:block">'+esc(s.desc)+'</span></span>'
+        + '<span class="price"><b>'+fmtMoney(s.price)+'</b><span>'+s.dur+' min</span></span></button>';
+    }).join("");
+    document.querySelectorAll("[data-svc]").forEach(function(b){
+      b.addEventListener("click",function(){
+        sel.service=b.getAttribute("data-svc"); sel.time=null;
+        renderServices();
+        document.getElementById("btn-to-step2").disabled=false;
+      });
+    });
+  }
+  function renderDays(){
+    document.getElementById("day-list").innerHTML = days.map(function(d){
+      var closed=!HOURS[d.getDay()];
+      return '<button type="button" class="day'+(sel.date===iso(d)?" sel":"")+'" data-day="'+iso(d)+'" '+(closed?"disabled":"")+'>'
+        + '<small>'+WD[d.getDay()]+'</small><b>'+d.getDate()+'</b>'
+        + (closed?'<span class="closed">fechado</span>':'<span class="closed">'+MON[d.getMonth()]+'</span>')
+        + '</button>';
+    }).join("");
+    document.querySelectorAll("[data-day]").forEach(function(b){
+      b.addEventListener("click",function(){
+        sel.date=b.getAttribute("data-day"); sel.time=null;
+        renderDays(); renderSlots();
+      });
+    });
+  }
+  function renderSlots(){
+    var s=svc(sel.service), d=parseIso(sel.date);
+    document.getElementById("step2-sub").textContent =
+      s.name+" · "+s.dur+" min · "+fmtMoney(s.price)+" — horários de "+dayLabelFull(d)+":";
+    var slots=slotStarts(sel.date, s.dur);
+    var freeCount=slots.filter(function(x){return x.free;}).length;
+    var area=document.getElementById("slot-area");
+    if(!slots.length || freeCount===0){
+      area.innerHTML='<div class="empty-note">Nenhum horário livre nesse dia 😕<br>Escolhe outro dia aqui em cima que a gente se ajeita.</div>';
+    } else {
+      area.innerHTML='<div class="slots">'+slots.map(function(x){
+        return '<button type="button" class="slot'+(sel.time===x.start?" sel":"")+'" data-slot="'+x.start+'" '+(x.free?"":"disabled")+'>'+fmtTime(x.start)+'</button>';
+      }).join("")+'</div>';
+      area.querySelectorAll("[data-slot]").forEach(function(b){
+        b.addEventListener("click",function(){
+          sel.time=+b.getAttribute("data-slot");
+          renderSlots();
+          document.getElementById("btn-to-step3").disabled=false;
+        });
+      });
+    }
+    document.getElementById("btn-to-step3").disabled = sel.time===null;
+  }
+  function summaryHtml(b){
+    var s=svc(b.service), d=parseIso(b.date);
+    return '<div class="row"><span>Serviço</span><b>'+esc(s.name)+'</b></div>'
+      + '<div class="row"><span>Dia</span><b>'+dayLabelFull(d)+'</b></div>'
+      + '<div class="row"><span>Horário</span><b>'+fmtTime(b.start)+' às '+fmtTime(b.start+s.dur)+'</b></div>'
+      + (b.name?'<div class="row"><span>Cliente</span><b>'+esc(b.name)+'</b></div>':"")
+      + '<div class="row total"><span>Paga no local</span><b>'+fmtMoney(s.price)+'</b></div>';
+  }
+  function maskPhone(v){
+    var d=v.replace(/\D/g,"").slice(0,11);
+    if(d.length<=2) return d.length?"("+d:d;
+    if(d.length<=6) return "("+d.slice(0,2)+") "+d.slice(2);
+    if(d.length<=10) return "("+d.slice(0,2)+") "+d.slice(2,6)+"-"+d.slice(6);
+    return "("+d.slice(0,2)+") "+d.slice(2,7)+"-"+d.slice(7);
+  }
+  var inpPhone=document.getElementById("inp-phone");
+  inpPhone.addEventListener("input",function(){ inpPhone.value=maskPhone(inpPhone.value); });
+  document.getElementById("m-phone").addEventListener("input",function(e){ e.target.value=maskPhone(e.target.value); });
+
+  document.getElementById("btn-to-step2").addEventListener("click",function(){
+    if(!sel.service) return;
+    if(!sel.date || !HOURS[parseIso(sel.date).getDay()]) sel.date=ownerDate;
+    renderDays(); renderSlots(); setStep(2);
+  });
+  document.getElementById("back-to-1").addEventListener("click",function(){ setStep(1); });
+  document.getElementById("back-to-2").addEventListener("click",function(){ renderSlots(); setStep(2); });
+  document.getElementById("btn-to-step3").addEventListener("click",function(){
+    document.getElementById("confirm-summary").innerHTML =
+      summaryHtml({service:sel.service,date:sel.date,start:sel.time});
+    setStep(3);
+  });
+  document.getElementById("btn-confirm").addEventListener("click",function(){
+    var name=document.getElementById("inp-name").value.trim();
+    var phone=inpPhone.value.trim();
+    var err=document.getElementById("form-err");
+    document.getElementById("inp-name").classList.toggle("err", name.length<2);
+    inpPhone.classList.toggle("err", phone.replace(/\D/g,"").length<10);
+    if(name.length<2 || phone.replace(/\D/g,"").length<10){
+      err.textContent="Preenche seu nome e um WhatsApp válido com DDD pra gente confirmar.";
+      err.style.display="block"; return;
+    }
+    err.style.display="none";
+    if(!isFree(sel.date, sel.time, svc(sel.service).dur)){
+      toast("Esse horário acabou de ser ocupado. Escolhe outro 🙏");
+      sel.time=null; renderSlots(); setStep(2); return;
+    }
+    var b={ id:"bk"+(seq++), date:sel.date, start:sel.time, service:sel.service,
+            name:name, phone:phone, status:"confirmado", origin:"online", waConfirmed:false };
+    bookings.push(b);
+    waBookingId=b.id; reminderSent=false;
+    ownerDate=b.date; highlightId=b.id;
+    var s=svc(b.service), d=parseIso(b.date);
+    waMessages.push({ dir:"in", auto:true, time:nowTime(),
+      html:"Fala, <b>"+esc(firstName(name))+"</b>! ✂️ Seu horário na <b>THE VAN</b> tá confirmado:<br><br>"
+        +"🗓️ <b>"+dayLabelFull(d)+"</b><br>🕐 <b>"+fmtTime(b.start)+"</b> — "+esc(s.name)+" ("+s.dur+" min)<br>"
+        +"💈 "+fmtMoney(s.price)+" — paga aqui no local<br>"
+        +"📍 <b>Novo endereço:</b> Rua Maria José, 231 — Jd. Monte Carlos, Jandira<br><br>"
+        +"Na véspera eu te mando um lembrete por aqui. Se precisar remarcar, é só responder essa conversa. Te esperamos!" });
+    document.getElementById("success-text").innerHTML =
+      "Valeu, <b>"+esc(firstName(name))+"</b>! A confirmação já foi pro seu WhatsApp <b>"+esc(phone)+"</b> e o horário entrou na agenda da barbearia.";
+    document.getElementById("success-summary").innerHTML=summaryHtml(b);
+    setStep(4);
+    markNew("dono"); markNew("whats");
+    toast("Agendamento confirmado ✓");
+  });
+  document.getElementById("btn-goto-whats").addEventListener("click",function(){ showView("whats"); });
+  document.getElementById("btn-goto-dono").addEventListener("click",function(){ showView("dono"); });
+  document.getElementById("btn-again").addEventListener("click",function(){
+    sel={service:null,date:sel.date,time:null};
+    document.getElementById("btn-to-step2").disabled=true;
+    renderServices(); setStep(1);
+  });
+  function firstName(n){ return n.split(/\s+/)[0]; }
+  function nowTime(){ var n=new Date(); return pad(n.getHours())+":"+pad(n.getMinutes()); }
+
+  /* ---------------- dono ---------------- */
+  function statusChip(b){
+    if(b.status==="atendido") return '<span class="chip done">Atendido</span>';
+    if(b.status==="falta") return '<span class="chip bad">Faltou</span>';
+    if(b.status==="cancelado") return '<span class="chip bad">Cancelado</span>';
+    if(b.waConfirmed) return '<span class="chip ok">Confirmado no WhatsApp</span>';
+    return '<span class="chip wait">Aguardando confirmação</span>';
+  }
+  /* dashboard da semana (números de demonstração + agendamentos feitos na demo) */
+  var WEEK_BASE=[ /* seg..sáb: atendimentos por serviço (demonstração) */
+    {wd:1,corte:2,barba:1,combo:2,sobrancelha:1,faltas:0},
+    {wd:2,corte:2,barba:1,combo:3,sobrancelha:1,faltas:0},
+    {wd:3,corte:3,barba:1,combo:3,sobrancelha:2,faltas:1},
+    {wd:4,corte:3,barba:1,combo:4,sobrancelha:2,faltas:0},
+    {wd:5,corte:3,barba:1,combo:5,sobrancelha:2,faltas:1},
+    {wd:6,corte:3,barba:1,combo:5,sobrancelha:3,faltas:0}
+  ];
+  var WEEK_PREV={receita:1890,atend:51,faltas:5};
+  var WEEK_BASE_ONLINE=31, WEEK_BASE_CONFIRMED=9;
+  var ownerTab="agenda";
+  function fmtInt(v){ return "R$ "+String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g,"."); }
+  function fmtPct(v){ return (v>=0?"+":"−")+Math.abs(v).toFixed(1).replace(".",",")+"%"; }
+  function deltaChip(pct,invert,suffix){
+    var good=invert?pct<0:pct>0;
+    var arrow=pct>=0?"↑":"↓";
+    var txt=(pct>=0?"+":"−")+Math.abs(pct).toFixed(1).replace(".",",")+(suffix||"%");
+    return '<span class="delta '+(good?"up":"down")+'">'+arrow+" "+txt+'</span>';
+  }
+  function showOwnerTab(name){
+    ownerTab=name;
+    document.getElementById("owntab-agenda").setAttribute("aria-pressed",name==="agenda"?"true":"false");
+    document.getElementById("owntab-dash").setAttribute("aria-pressed",name==="dash"?"true":"false");
+    document.getElementById("owner-agenda-wrap").hidden=name!=="agenda";
+    document.getElementById("owner-dash").hidden=name!=="dash";
+    if(name==="dash") renderDashboard();
+  }
+  document.getElementById("owntab-agenda").addEventListener("click",function(){ showOwnerTab("agenda"); });
+  document.getElementById("owntab-dash").addEventListener("click",function(){ showOwnerTab("dash"); });
+
+  function renderDashboard(){
+    var week=WEEK_BASE.map(function(d){
+      return {wd:d.wd,corte:d.corte,barba:d.barba,combo:d.combo,sobrancelha:d.sobrancelha,faltas:d.faltas};
+    });
+    var online=WEEK_BASE_ONLINE;
+    bookings.forEach(function(b){
+      if(b.id.indexOf("seed")===0) return; /* só o que foi agendado durante a demo */
+      var idx=parseIso(b.date).getDay()-1;
+      if(idx<0||idx>5) return;
+      if(b.status==="confirmado"||b.status==="atendido"){
+        week[idx][b.service]++;
+        if(b.origin==="online") online++;
+      } else if(b.status==="falta"){
+        week[idx].faltas++;
+      }
+    });
+    var price={corte:svc("corte").price,barba:svc("barba").price,combo:svc("combo").price,sobrancelha:svc("sobrancelha").price};
+    week.forEach(function(d){
+      d.atend=d.corte+d.barba+d.combo+d.sobrancelha;
+      d.receita=d.corte*price.corte+d.barba*price.barba+d.combo*price.combo+d.sobrancelha*price.sobrancelha;
+    });
+    var receita=week.reduce(function(t,d){return t+d.receita;},0);
+    var atend=week.reduce(function(t,d){return t+d.atend;},0);
+    var faltas=week.reduce(function(t,d){return t+d.faltas;},0);
+    var ticket=atend?receita/atend:0;
+    var taxaFalta=(atend+faltas)?faltas/(atend+faltas)*100:0;
+    var prevTicket=WEEK_PREV.receita/WEEK_PREV.atend;
+    var prevTaxa=WEEK_PREV.faltas/(WEEK_PREV.atend+WEEK_PREV.faltas)*100;
+    var dReceita=(receita/WEEK_PREV.receita-1)*100;
+    var dAtend=(atend/WEEK_PREV.atend-1)*100;
+    var dTicket=(ticket/prevTicket-1)*100;
+
+    /* datas da semana atual (seg a sáb) */
+    var today=new Date(); today.setHours(0,0,0,0);
+    var monday=new Date(today); monday.setDate(today.getDate()-((today.getDay()+6)%7));
+    var saturday=new Date(monday); saturday.setDate(monday.getDate()+5);
+    document.getElementById("dash-week-label").textContent=
+      "Semana de "+monday.getDate()+" de "+MON[monday.getMonth()]+" a "+saturday.getDate()+" de "+MON[saturday.getMonth()];
+
+    document.getElementById("dash-kpis").innerHTML=
+        '<div class="kpi hero"><span class="lbl">Ganhos da semana</span><b>'+fmtMoney(receita)+'</b>'
+      + deltaChip(dReceita,false)
+      + '<div class="sub">contra '+fmtInt(WEEK_PREV.receita)+' da semana passada</div></div>'
+      + '<div class="kpi"><span class="lbl">Atendimentos</span><b>'+atend+'</b>'
+      + deltaChip(dAtend,false)
+      + '<div class="sub">clientes atendidos de seg a sáb</div></div>'
+      + '<div class="kpi"><span class="lbl">Ticket médio</span><b>'+fmtMoney(ticket)+'</b>'
+      + deltaChip(dTicket,false)
+      + '<div class="sub">por cliente que sentou na cadeira</div></div>'
+      + '<div class="kpi"><span class="lbl">Taxa de falta</span><b>'+taxaFalta.toFixed(1).replace(".",",")+'%</b>'
+      + deltaChip(taxaFalta-prevTaxa,true," p.p.")
+      + '<div class="sub">'+faltas+(faltas===1?" falta":" faltas")+' · '+WEEK_BASE_CONFIRMED+' confirmaram pelo lembrete do WhatsApp</div></div>';
+
+    /* gráfico de barras */
+    var maxReceita=Math.max.apply(null,week.map(function(d){return d.receita;}));
+    var bestIdx=0;
+    week.forEach(function(d,i){ if(d.receita>week[bestIdx].receita) bestIdx=i; });
+    document.getElementById("dash-chart").innerHTML=week.map(function(d,i){
+      var pct=Math.max(6,Math.round(d.receita/maxReceita*100));
+      return '<div class="col'+(i===bestIdx?" best":"")+(d.wd===today.getDay()?" today":"")+'" title="'+WD_FULL[d.wd]+': '+fmtInt(d.receita)+' · '+d.atend+' atendimentos">'
+        +'<span class="val">'+fmtInt(d.receita)+'</span>'
+        +'<div class="bar" style="height:'+pct+'%"></div></div>';
+    }).join("");
+    document.getElementById("dash-axis").innerHTML=week.map(function(d,i){
+      var date=new Date(monday); date.setDate(monday.getDate()+i);
+      var h=HOURS[d.wd];
+      return '<div class="col"><div class="dow">'+WD[d.wd]+' <span>'+date.getDate()+'</span></div>'
+        +'<small>'+(h[0]/60)+'h–'+(h[1]/60)+'h</small>'
+        +'<small>'+d.atend+' clientes</small></div>';
+    }).join("");
+
+    /* serviço mais vendido */
+    var svcTotals=SERVICES.map(function(s){
+      var n=week.reduce(function(t,d){return t+d[s.id];},0);
+      return {id:s.id,name:s.name,n:n,receita:n*s.price};
+    }).sort(function(a,b){return b.n-a.n;});
+    var best=svcTotals[0];
+    document.getElementById("dash-best-svc").innerHTML=
+      "<b style='color:var(--cream)'>"+esc(best.name)+"</b> lidera a semana: "+best.n+" atendimentos e "+fmtInt(best.receita)
+      +" — "+Math.round(best.receita/receita*100)+"% de tudo que entrou.";
+    document.getElementById("dash-services").innerHTML=svcTotals.map(function(s,i){
+      return '<div class="svc-row'+(i===0?" best":"")+'"><div class="top"><b>'+esc(s.name)+'</b>'
+        +'<span>'+s.n+' atendimentos · '+fmtInt(s.receita)+'</span></div>'
+        +'<div class="svc-track"><div class="svc-fill" style="width:'+Math.round(s.n/best.n*100)+'%"></div></div></div>';
+    }).join("");
+
+    /* comparação com a semana anterior */
+    function cmpRow(what,now,prev,chip){
+      return '<div class="cmp-row"><span class="what">'+what+'</span>'
+        +'<span class="nums"><b>'+now+'</b><small>semana passada: '+prev+'</small></span>'+chip+'</div>';
+    }
+    document.getElementById("dash-compare").innerHTML=
+        cmpRow("Receita",fmtInt(receita),fmtInt(WEEK_PREV.receita),deltaChip(dReceita,false))
+      + cmpRow("Atendimentos",atend,WEEK_PREV.atend,deltaChip(dAtend,false))
+      + cmpRow("Ticket médio",fmtMoney(ticket),fmtMoney(prevTicket),deltaChip(dTicket,false))
+      + cmpRow("Taxa de falta",taxaFalta.toFixed(1).replace(".",",")+"%",prevTaxa.toFixed(1).replace(".",",")+"%",deltaChip(taxaFalta-prevTaxa,true," p.p."));
+
+    /* insights */
+    var sex=week[4], sab=week[5];
+    var onlinePct=Math.round(online/atend*100);
+    document.getElementById("dash-insights").innerHTML=
+        '<div class="insight"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>'
+      + '<b>Sexta e sábado puxam a semana:</b> '+fmtInt(sex.receita)+' na sexta (até às 19h) e o pico fica entre 17h e 19h, quando o pessoal sai do trabalho.</div>'
+      + '<div class="insight"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7L12.5 18.5"/></svg></span>'
+      + '<b>'+onlinePct+'% vieram pelo link</b> de agendamento ('+online+' de '+atend+'). É cliente marcando sozinho, sem o dono parar o corte pra responder mensagem.</div>'
+      + '<div class="insight"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>'
+      + '<b>Sábado lota rápido:</b> '+sab.atend+' clientes em 8h de funcionamento (9h às 17h), a maior ocupação por hora da semana — e no endereço novo o link já mostra onde é, sem cliente perdido no caminho.</div>';
+  }
+
+  function renderOwner(){
+    renderDashboard();
+    var d=parseIso(ownerDate), h=HOURS[d.getDay()];
+    /* dias */
+    document.getElementById("owner-days").innerHTML=days.map(function(dd){
+      var closed=!HOURS[dd.getDay()];
+      var n=activeOn(iso(dd)).length;
+      return '<button type="button" class="oday'+(ownerDate===iso(dd)?" sel":"")+'" data-oday="'+iso(dd)+'" '+(closed?"disabled":"")+'>'
+        +'<small>'+WD[dd.getDay()]+'</small><b>'+dd.getDate()+' '+MON[dd.getMonth()]+'</b>'
+        +'<em>'+(closed?"fechado":n+(n===1?" cliente":" clientes"))+'</em></button>';
+    }).join("");
+    document.querySelectorAll("[data-oday]").forEach(function(b){
+      b.addEventListener("click",function(){ ownerDate=b.getAttribute("data-oday"); highlightId=null; renderOwner(); });
+    });
+    /* stats */
+    var dayBookings=bookings.filter(function(b){ return b.date===ownerDate && b.status!=="cancelado"; })
+      .sort(function(a,b){return a.start-b.start;});
+    var ativos=dayBookings.filter(function(b){return b.status==="confirmado"||b.status==="atendido";});
+    var receita=ativos.reduce(function(t,b){return t+svc(b.service).price;},0);
+    var confirmados=ativos.filter(function(b){return b.waConfirmed||b.status==="atendido";}).length;
+    var faltas=dayBookings.filter(function(b){return b.status==="falta";}).length;
+    document.getElementById("owner-stats").innerHTML =
+        '<div class="stat"><b>'+ativos.length+'</b><span>agendamentos em '+dayLabel(d)+'</span></div>'
+      + '<div class="stat"><b class="green">'+confirmados+'</b><span>confirmados no WhatsApp</span></div>'
+      + '<div class="stat"><b class="gold">'+fmtMoney(receita)+'</b><span>receita prevista do dia</span></div>'
+      + '<div class="stat"><b>'+faltas+'</b><span>faltas registradas</span></div>';
+    /* agenda */
+    document.getElementById("agenda-title").textContent="Agenda de "+dayLabelFull(d);
+    document.getElementById("agenda-sub").textContent = h ? ("Aberto das "+fmtTime(h[0])+" às "+fmtTime(h[1])) : "Fechado";
+    var list=document.getElementById("agenda-list");
+    if(!h){ list.innerHTML='<div class="row-item"><div class="body"><div class="who">Domingo é folga 💈</div><div class="what">A barbearia não abre. O cliente nem consegue escolher esse dia na página.</div></div></div>'; return; }
+
+    var items=[];
+    dayBookings.forEach(function(b){ items.push({type:"booking",start:b.start,b:b}); });
+    blocks.filter(function(k){return k.date===ownerDate;}).forEach(function(k){ items.push({type:"block",start:k.start,k:k}); });
+    /* horários livres (grade de 30min sem nada) */
+    for(var t=h[0]; t+30<=h[1]; t+=30){
+      if(isFree(ownerDate,t,30)) items.push({type:"free",start:t});
+    }
+    items.sort(function(a,b){ return a.start-b.start || (a.type==="free"?1:-1); });
+    /* remove livres sobrepostos a itens maiores já exibidos (ex.: dentro de combo) */
+    var coveredUntil=-1, finalItems=[];
+    items.forEach(function(it){
+      if(it.type==="free" && it.start<coveredUntil) return;
+      finalItems.push(it);
+      if(it.type==="booking") coveredUntil=Math.max(coveredUntil, it.start+svc(it.b.service).dur);
+      if(it.type==="block") coveredUntil=Math.max(coveredUntil, it.start+it.k.dur);
+    });
+
+    list.innerHTML=finalItems.map(function(it){
+      if(it.type==="free"){
+        return '<div class="row-item free"><div class="time">'+fmtTime(it.start)+'</div><div class="body">'
+          +'<div class="who">Horário livre</div>'
+          +'<div class="row-actions"><button class="mini" data-launch="'+it.start+'">+ Lançar cliente</button>'
+          +'<button class="mini" data-blockat="'+it.start+'">Bloquear 1h</button></div></div></div>';
+      }
+      if(it.type==="block"){
+        var k=it.k;
+        return '<div class="row-item blocked"><div class="time">'+fmtTime(k.start)+'<small>até '+fmtTime(k.start+k.dur)+'</small></div><div class="body">'
+          +'<div class="who">🔒 '+esc(k.reason||"Bloqueado")+'</div>'
+          +'<div class="what">Não aparece como livre na página do cliente.</div>'
+          +'<div class="row-actions"><button class="mini danger" data-unblock="'+k.id+'">Desbloquear</button></div></div></div>';
+      }
+      var b=it.b, s=svc(b.service);
+      var actions="";
+      if(b.status==="confirmado"){
+        actions='<div class="row-actions">'
+          +'<button class="mini good" data-act="atendido" data-id="'+b.id+'">✓ Atendido</button>'
+          +'<button class="mini" data-act="falta" data-id="'+b.id+'">Faltou</button>'
+          +'<button class="mini danger" data-act="cancelado" data-id="'+b.id+'">Cancelar</button></div>';
+      } else if(b.status==="falta"||b.status==="cancelado"){
+        actions='<div class="row-actions"><button class="mini" data-act="confirmado" data-id="'+b.id+'">Desfazer</button></div>';
+      }
+      return '<div class="row-item'+(highlightId===b.id?" is-new":"")+'"><div class="time">'+fmtTime(b.start)+'<small>até '+fmtTime(b.start+s.dur)+'</small></div><div class="body">'
+        +'<div class="who">'+esc(b.name)+' '+statusChip(b)
+        +'<span class="chip src">'+(b.origin==="online"?"veio pelo link":"lançado manual")+'</span></div>'
+        +'<div class="what">'+esc(s.name)+' · '+fmtMoney(s.price)+(b.phone?' · WhatsApp '+esc(b.phone):"")+'</div>'
+        +actions+'</div></div>';
+    }).join("");
+
+    list.querySelectorAll("[data-act]").forEach(function(btn){
+      btn.addEventListener("click",function(){
+        var b=bookings.filter(function(x){return x.id===btn.getAttribute("data-id");})[0];
+        if(!b) return;
+        b.status=btn.getAttribute("data-act");
+        if(b.status==="cancelado") toast("Agendamento de "+firstName(b.name)+" cancelado — horário liberado");
+        else if(b.status==="atendido") toast(firstName(b.name)+" marcado como atendido ✓");
+        else if(b.status==="falta") toast("Falta registrada pra "+firstName(b.name));
+        else toast("Agendamento reativado");
+        renderOwner();
+      });
+    });
+    list.querySelectorAll("[data-unblock]").forEach(function(btn){
+      btn.addEventListener("click",function(){
+        blocks=blocks.filter(function(k){return k.id!==btn.getAttribute("data-unblock");});
+        toast("Horário desbloqueado");
+        renderOwner();
+      });
+    });
+    list.querySelectorAll("[data-launch]").forEach(function(btn){
+      btn.addEventListener("click",function(){ openManual(+btn.getAttribute("data-launch")); });
+    });
+    list.querySelectorAll("[data-blockat]").forEach(function(btn){
+      btn.addEventListener("click",function(){
+        var start=+btn.getAttribute("data-blockat");
+        if(!isFree(ownerDate,start,60)){ toast("Não dá pra bloquear 1h aqui — tem cliente no meio"); return; }
+        blocks.push({id:"blk"+(seq++),date:ownerDate,start:start,dur:60,reason:"Bloqueado pelo dono"});
+        toast("Horário das "+fmtTime(start)+" bloqueado por 1h");
+        renderOwner();
+      });
+    });
+    if(highlightId && ownerTab==="agenda"){
+      var el=list.querySelector(".is-new");
+      if(el) setTimeout(function(){ el.scrollIntoView({behavior:"smooth",block:"center"}); },60);
+    }
+  }
+
+  /* formulários do dono */
+  function fillTimeSelect(selEl, dur, preselect){
+    var slots=slotStarts(ownerDate,dur).filter(function(x){return x.free;});
+    selEl.innerHTML = slots.length
+      ? slots.map(function(x){ return '<option value="'+x.start+'"'+(x.start===preselect?" selected":"")+'>'+fmtTime(x.start)+'</option>'; }).join("")
+      : '<option value="">Nenhum horário livre</option>';
+    return slots.length;
+  }
+  function openManual(preselect){
+    document.getElementById("block-panel").classList.remove("open");
+    var panel=document.getElementById("manual-panel");
+    panel.classList.add("open");
+    var svcSel=document.getElementById("m-service");
+    svcSel.innerHTML=SERVICES.map(function(s){return '<option value="'+s.id+'">'+esc(s.name)+' · '+fmtMoney(s.price)+' · '+s.dur+' min</option>';}).join("");
+    fillTimeSelect(document.getElementById("m-time"), svc(svcSel.value).dur, preselect);
+    panel.scrollIntoView({behavior:"smooth",block:"center"});
+    document.getElementById("m-name").focus();
+  }
+  document.getElementById("m-service").addEventListener("change",function(e){
+    fillTimeSelect(document.getElementById("m-time"), svc(e.target.value).dur, null);
+  });
+  document.getElementById("btn-open-manual").addEventListener("click",function(){ showOwnerTab("agenda"); openManual(null); });
+  document.getElementById("btn-cancel-manual").addEventListener("click",function(){
+    document.getElementById("manual-panel").classList.remove("open");
+  });
+  document.getElementById("btn-save-manual").addEventListener("click",function(){
+    var name=document.getElementById("m-name").value.trim();
+    var phone=document.getElementById("m-phone").value.trim();
+    var service=document.getElementById("m-service").value;
+    var timeVal=document.getElementById("m-time").value;
+    var err=document.getElementById("m-err");
+    if(name.length<2 || timeVal===""){
+      err.textContent = timeVal==="" ? "Não há horário livre pra esse serviço nesse dia." : "Coloca o nome do cliente pra salvar.";
+      err.style.display="block"; return;
+    }
+    err.style.display="none";
+    var b={ id:"bk"+(seq++), date:ownerDate, start:+timeVal, service:service, name:name,
+            phone:phone, status:"confirmado", origin:"manual", waConfirmed:false };
+    bookings.push(b); highlightId=b.id;
+    document.getElementById("manual-panel").classList.remove("open");
+    document.getElementById("m-name").value=""; document.getElementById("m-phone").value="";
+    toast(firstName(name)+" lançado às "+fmtTime(b.start)+" ✓");
+    renderOwner();
+  });
+  function openBlock(){
+    document.getElementById("manual-panel").classList.remove("open");
+    var panel=document.getElementById("block-panel");
+    panel.classList.add("open");
+    fillTimeSelect(document.getElementById("b-time"), 30, null);
+    panel.scrollIntoView({behavior:"smooth",block:"center"});
+  }
+  document.getElementById("btn-open-block").addEventListener("click",function(){ showOwnerTab("agenda"); openBlock(); });
+  document.getElementById("btn-cancel-block").addEventListener("click",function(){
+    document.getElementById("block-panel").classList.remove("open");
+  });
+  document.getElementById("btn-save-block").addEventListener("click",function(){
+    var timeVal=document.getElementById("b-time").value;
+    var dur=+document.getElementById("b-dur").value;
+    var reason=document.getElementById("b-reason").value.trim()||"Bloqueado";
+    var err=document.getElementById("b-err");
+    if(timeVal==="" || !isFree(ownerDate,+timeVal,dur)){
+      err.textContent="Esse intervalo bate com um cliente já agendado. Escolhe outro horário ou duração menor.";
+      err.style.display="block"; return;
+    }
+    err.style.display="none";
+    blocks.push({id:"blk"+(seq++),date:ownerDate,start:+timeVal,dur:dur,reason:reason});
+    document.getElementById("block-panel").classList.remove("open");
+    document.getElementById("b-reason").value="";
+    toast("Bloqueio criado: "+reason+" às "+fmtTime(+timeVal));
+    renderOwner();
+  });
+
+  /* ---------------- whatsapp ---------------- */
+  function waBooking(){
+    return bookings.filter(function(b){return b.id===waBookingId;})[0]||null;
+  }
+  function renderWhats(scrollBottom){
+    var chat=document.getElementById("wa-chat");
+    var sim=document.getElementById("wa-sim");
+    var b=waBooking();
+    var html='<div class="wa-day"><span>HOJE</span></div>'
+      +'<div class="wa-crypt">🔒 As mensagens são protegidas com criptografia de ponta a ponta.</div>';
+    if(!b || !waMessages.length){
+      html+='<div class="wa-empty">Nenhuma conversa ainda.<br><br>Quando o cliente agendar pelo link na <b>tela 1</b>, a confirmação automática cai aqui — sem o dono precisar parar o corte pra responder.</div>';
+      chat.innerHTML=html;
+      sim.innerHTML='<button class="cta" id="wa-goto-client">Ir pra tela do cliente e agendar →</button>'
+        +'<p>Simulação: nenhuma mensagem real é enviada.</p>';
+      document.getElementById("wa-goto-client").addEventListener("click",function(){ showView("cliente"); });
+      return;
+    }
+    html+=waMessages.map(function(m){
+      var tag=m.auto?'<span class="auto-tag">Automático · Orbit Agenda</span><br>':"";
+      var meta='<span class="meta">'+m.time+(m.dir==="out"?'<span class="ticks">✓✓</span>':"")+'</span>';
+      return '<div class="msg '+m.dir+'">'+tag+m.html+meta+'</div>';
+    }).join("");
+    if(reminderSent && b.status==="confirmado" && !b.waConfirmed){
+      html+='<div class="wa-btns">'
+        +'<button class="wa-btn" id="wa-confirm">✓ Confirmar presença</button>'
+        +'<button class="wa-btn cancel" id="wa-cancel">Preciso cancelar</button></div>';
+    }
+    chat.innerHTML=html;
+    if(scrollBottom) chat.scrollTop=chat.scrollHeight;
+
+    var cBtn=document.getElementById("wa-confirm"), xBtn=document.getElementById("wa-cancel");
+    if(cBtn) cBtn.addEventListener("click",function(){
+      b.waConfirmed=true;
+      waMessages.push({dir:"out",time:nowTime(),html:"Confirmado! Amanhã tô aí 👍"});
+      waMessages.push({dir:"in",auto:true,time:nowTime(),html:"Boa, <b>"+esc(firstName(b.name))+"</b>! Presença confirmada ✅ Te esperamos às <b>"+fmtTime(b.start)+"</b>. Qualquer imprevisto, chama aqui."});
+      toast("Cliente confirmou — agenda do dono atualizada ✓");
+      markNew("dono");
+      renderWhats(true);
+    });
+    if(xBtn) xBtn.addEventListener("click",function(){
+      b.status="cancelado";
+      waMessages.push({dir:"out",time:nowTime(),html:"Preciso cancelar, surgiu um imprevisto 😕"});
+      waMessages.push({dir:"in",auto:true,time:nowTime(),html:"Sem problema, <b>"+esc(firstName(b.name))+"</b>! Horário cancelado e já liberado na agenda. Quando quiser remarcar: agenda.orbitagenda.com.br/thevan 💈"});
+      toast("Cancelado pelo WhatsApp — horário liberado na agenda");
+      markNew("dono");
+      renderWhats(true);
+    });
+
+    if(b.status==="cancelado"){
+      sim.innerHTML='<p>Agendamento cancelado pelo cliente. O horário já voltou a ficar livre na tela do cliente e na agenda do dono.</p>';
+    } else if(b.waConfirmed){
+      sim.innerHTML='<p>Presença confirmada pelo cliente ✓ Na agenda do dono o selo já virou “Confirmado no WhatsApp”.</p>';
+    } else if(!reminderSent){
+      sim.innerHTML='<button class="cta" id="wa-send-reminder">⏰ Simular: chegou a véspera — enviar lembrete</button>'
+        +'<p>Na vida real o lembrete sai sozinho, um dia antes. Aqui você dispara na mão pra demonstrar.</p>';
+      document.getElementById("wa-send-reminder").addEventListener("click",function(){
+        reminderSent=true;
+        var s=svc(b.service), d=parseIso(b.date);
+        waMessages.push({dir:"in",auto:true,time:nowTime(),
+          html:"Oi, <b>"+esc(firstName(b.name))+"</b>! Lembrete do seu horário <b>amanhã ("+dayLabel(d)+")</b> às <b>"+fmtTime(b.start)+"</b> na <b>THE VAN</b> — "+esc(s.name)+".<br>📍 Rua Maria José, 231 — Jd. Monte Carlos, Jandira (novo endereço).<br><br>Consegue vir? Toca num botão aqui embaixo 👇"});
+        renderWhats(true);
+      });
+    } else {
+      sim.innerHTML='<p>Lembrete enviado. Toque em <b>Confirmar presença</b> ou <b>Preciso cancelar</b> na conversa e veja a agenda do dono mudar.</p>';
+    }
+  }
+
+  /* ---------------- reset / init ---------------- */
+  function resetAll(){
+    seed();
+    document.getElementById("inp-name").value="";
+    inpPhone.value="";
+    document.getElementById("btn-to-step2").disabled=true;
+    document.getElementById("manual-panel").classList.remove("open");
+    document.getElementById("block-panel").classList.remove("open");
+    showOwnerTab("agenda");
+    renderServices(); renderOwner(); renderWhats(false); setStep(1);
+    showView("cliente");
+    toast("Apresentação reiniciada");
+  }
+  document.getElementById("btn-reset").addEventListener("click",resetAll);
+
+  seed();
+  renderServices();
+  renderOwner();
+  renderWhats(false);
+  setStep(1);
+})();
+</script>
+</body>
+</html>
