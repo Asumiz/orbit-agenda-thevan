@@ -305,6 +305,40 @@
   .wa-sim .cta:hover{background:#0f7a6d}
   .wa-sim p{color:#8696a0;font-size:12px;text-align:center;margin:9px 4px 4px;line-height:1.5}
 
+  /* ---------- fidelidade ---------- */
+  .fid-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+  .fid-panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px;margin-bottom:14px}
+  .fid-panel h3{margin:0;font-size:17px}
+  .fid-panel .panel-sub{color:var(--muted);font-size:13px;margin:4px 0 16px;line-height:1.55}
+  .fid-card{border:1.5px dashed var(--line2);border-radius:var(--radius);padding:18px;background:var(--panel2)}
+  .fid-card-top{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:14px}
+  .fid-card-top b{font-size:15px}
+  .fid-card-top span{color:var(--muted);font-size:12.5px;font-weight:700}
+  .fid-stamps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+  .fid-stamp{aspect-ratio:1;border-radius:50%;border:2px dashed var(--line2);display:grid;place-items:center;color:var(--faint);font-weight:800;font-size:15px;background:var(--panel)}
+  .fid-stamp.on{border:2px solid var(--brass);background:var(--brass);color:var(--brass-ink)}
+  .fid-stamp.pop{animation:fidpop .45s ease}
+  @keyframes fidpop{0%{transform:scale(.6) rotate(-14deg)}60%{transform:scale(1.18) rotate(4deg)}100%{transform:scale(1)}}
+  .fid-track{height:10px;border-radius:5px;background:var(--panel);border:1px solid var(--line);overflow:hidden}
+  .fid-fill{height:100%;width:0;border-radius:5px;background:linear-gradient(90deg,var(--brass),var(--brass2));transition:width .45s ease}
+  .fid-progress-txt{color:var(--muted);font-size:13px;margin:9px 0 0;line-height:1.55}
+  .fid-progress-txt b{color:var(--cream)}
+  .fid-benefit{margin-top:14px;border:1px solid var(--line2);border-radius:12px;padding:13px 15px;font-size:14px;line-height:1.55;color:var(--muted);background:var(--panel)}
+  .fid-benefit b{color:var(--cream)}
+  .fid-benefit .fid-tag{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--brass-ink);background:var(--brass2);border-radius:4px;padding:2px 7px;margin-bottom:7px}
+  .fid-benefit.done{border-color:var(--brass);box-shadow:0 0 0 1px var(--brass) inset}
+  .fid-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+  .fid-feedback{min-height:20px;color:var(--muted);font-size:13px;margin:12px 0 0;line-height:1.55}
+  .fid-feedback b{color:var(--cream)}
+  .fid-near-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px;flex-wrap:wrap}
+  .fid-near-row:last-child{border-bottom:0;padding-bottom:2px}
+  .fid-near-row .who b{display:block}
+  .fid-near-row .who span{color:var(--faint);font-size:12px}
+  .fid-near-row .fid-count{font-weight:800;color:var(--brass2);white-space:nowrap}
+  .fid-near-row .btn{min-height:40px;padding:8px 13px;font-size:13px}
+  .fid-note{color:var(--faint);font-size:12.5px;line-height:1.55;margin:12px 0 0}
+  @media (max-width:760px){.fid-grid{grid-template-columns:1fr}}
+
   footer{max-width:1080px;margin:14px auto 0;padding:16px;border-top:1px solid var(--line);color:var(--faint);font-size:12.5px;line-height:1.65;text-align:center}
   footer b{color:var(--muted)}
 
@@ -359,9 +393,10 @@
     <button class="tab" role="tab" id="tab-cliente" aria-selected="true" data-view="cliente"><span class="n">1</span>Tela do cliente</button>
     <button class="tab" role="tab" id="tab-dono" aria-selected="false" data-view="dono"><span class="n">2</span>Tela do dono<span class="dot"></span></button>
     <button class="tab" role="tab" id="tab-whats" aria-selected="false" data-view="whats"><span class="n">3</span>WhatsApp<span class="dot"></span></button>
+    <button class="tab" role="tab" id="tab-fidelidade" aria-selected="false" data-view="fidelidade"><span class="n">4</span>Fidelidade</button>
     <button class="reset" id="btn-reset" type="button">↺ Reiniciar apresentação</button>
   </nav>
-  <p class="hint">Roteiro da demo: <b>agende como cliente</b> na tela 1 → veja cair na <b>agenda do dono</b> e subir no <b>dashboard da semana</b> na tela 2 → mostre a <b>confirmação e o lembrete no WhatsApp</b> na tela 3. As três telas compartilham a mesma agenda.</p>
+  <p class="hint">Roteiro da demo: <b>agende como cliente</b> na tela 1 → veja cair na <b>agenda do dono</b> e subir no <b>dashboard da semana</b> na tela 2 → mostre a <b>confirmação e o lembrete no WhatsApp</b> na tela 3. As telas compartilham a mesma agenda. E na tela 4, o <b>cartão fidelidade</b>: selinhos a cada atendimento confirmado até completar e ganhar o benefício.</p>
 
   <!-- ================= CLIENTE ================= -->
   <section class="view active" id="view-cliente" aria-label="Tela do cliente">
@@ -569,6 +604,44 @@
       </div>
     </div>
   </section>
+  <!-- ================= FIDELIDADE ================= -->
+  <section class="view" id="view-fidelidade" aria-label="Fidelidade">
+    <div class="fid-grid">
+      <div class="fid-panel">
+        <h3>Cartão fidelidade do cliente</h3>
+        <p class="panel-sub">A cada atendimento confirmado na THE VAN, o cliente ganha um selinho. Completou o cartão, ganha o benefício — sem cartão de papel pra perder na carteira.</p>
+        <div class="fid-card">
+          <div class="fid-card-top"><b>THE VAN</b><span>Cartão fidelidade · cliente da demonstração</span></div>
+          <div class="fid-stamps" id="fid-stamps" role="img" aria-label="Cartão com 8 selinhos"><span class="fid-stamp" aria-hidden="true">✓</span><span class="fid-stamp" aria-hidden="true">✓</span><span class="fid-stamp" aria-hidden="true">✓</span><span class="fid-stamp" aria-hidden="true">✓</span><span class="fid-stamp" aria-hidden="true">✓</span><span class="fid-stamp" aria-hidden="true">✓</span><span class="fid-stamp" aria-hidden="true">✓</span><span class="fid-stamp" aria-hidden="true">✓</span></div>
+          <div class="fid-track"><div class="fid-fill" id="fid-fill"></div></div>
+          <p class="fid-progress-txt" id="fid-progress-txt"></p>
+          <div class="fid-benefit" id="fid-benefit">
+            <span class="fid-tag">Benefício de exemplo — a casa define</span><br>
+            Completando os <b>8 selinhos</b>, o cliente ganha <b>1 corte grátis</b>. A quantidade de selos e o prêmio quem escolhe é a casa.
+          </div>
+        </div>
+        <div class="fid-actions">
+          <button class="btn primary" id="fid-simulate" type="button">Simular atendimento confirmado</button>
+        </div>
+        <p class="fid-feedback" id="fid-feedback" aria-live="polite">Na demonstração o cartão já começa com alguns selinhos carimbados. Toque no botão e veja carimbar.</p>
+      </div>
+
+      <div class="fid-panel">
+        <h3>Visão do dono</h3>
+        <p class="panel-sub">Quem valida o selinho é a casa, na hora do atendimento — o cliente não carimba sozinho.</p>
+        <div class="fid-actions" style="margin-top:0">
+          <button class="btn primary" id="fid-owner-validate" type="button">Validar selo do cliente da demonstração</button>
+        </div>
+        <p class="fid-feedback" id="fid-owner-feedback" aria-live="polite"></p>
+        <h3 style="margin-top:18px">Perto do prêmio</h3>
+        <p class="panel-sub">Lista fictícia de exemplo — clientes a poucos selinhos de completar o cartão, pra casa chamar de volta na hora certa.</p>
+          <div class="fid-near-row" data-fid-near="7"><span class="who"><b>Felipe M.</b><span>cliente fictício da demonstração</span></span><span class="fid-count">7 de 8 selinhos</span><button class="btn" type="button" data-fid-validate>Validar selo</button></div>
+          <div class="fid-near-row" data-fid-near="6"><span class="who"><b>Gabriel S.</b><span>cliente fictício da demonstração</span></span><span class="fid-count">6 de 8 selinhos</span><button class="btn" type="button" data-fid-validate>Validar selo</button></div>
+          <div class="fid-near-row" data-fid-near="6"><span class="who"><b>Rodrigo L.</b><span>cliente fictício da demonstração</span></span><span class="fid-count">6 de 8 selinhos</span><button class="btn" type="button" data-fid-validate>Validar selo</button></div>
+        <p class="fid-note">Nomes e selinhos desta tela são fictícios, só pra demonstrar como a fidelidade funcionaria na THE VAN.</p>
+      </div>
+    </div>
+  </section>
 </div>
 
 <footer>
@@ -683,7 +756,7 @@
       t.setAttribute("aria-selected", on?"true":"false");
       if(on) t.classList.remove("has-new");
     });
-    ["cliente","dono","whats"].forEach(function(v){
+    ["cliente","dono","whats","fidelidade"].forEach(function(v){
       document.getElementById("view-"+v).classList.toggle("active", v===name);
     });
     if(name==="dono") renderOwner();
@@ -1239,6 +1312,81 @@
     }
   }
 
+
+  /* ---------------- fidelidade ---------------- */
+  var FID_TOTAL=8, FID_START=5, fidCount=FID_START;
+  function renderFidelity(popLast){
+    var stamps=document.querySelectorAll("#fid-stamps .fid-stamp");
+    stamps.forEach(function(s,i){
+      s.classList.toggle("on", i<fidCount);
+      s.classList.toggle("pop", !!popLast && i===fidCount-1);
+      s.textContent = i<fidCount ? "\u2713" : String(i+1);
+    });
+    document.getElementById("fid-fill").style.width = Math.round(fidCount/FID_TOTAL*100)+"%";
+    var txt=document.getElementById("fid-progress-txt");
+    var benefit=document.getElementById("fid-benefit");
+    var simBtn=document.getElementById("fid-simulate");
+    if(fidCount>=FID_TOTAL){
+      txt.innerHTML="<b>Cartão completo!</b> "+FID_TOTAL+" de "+FID_TOTAL+" selinhos — benefício liberado.";
+      benefit.classList.add("done");
+      simBtn.textContent="Resgatar benefício e começar um novo cartão (exemplo)";
+    } else {
+      var falta=FID_TOTAL-fidCount;
+      txt.innerHTML="<b>"+fidCount+" de "+FID_TOTAL+" selinhos</b> — faltam "+falta+(falta===1?" atendimento":" atendimentos")+" pro benefício.";
+      benefit.classList.remove("done");
+      simBtn.textContent="Simular atendimento confirmado";
+    }
+  }
+  function fidStamp(source){
+    var fb=document.getElementById("fid-feedback");
+    var ofb=document.getElementById("fid-owner-feedback");
+    if(fidCount>=FID_TOTAL && source==="dono"){
+      document.getElementById("fid-owner-feedback").textContent="Cartão já está completo — aguardando o cliente resgatar o benefício (exemplo).";
+      return;
+    }
+    if(fidCount>=FID_TOTAL){
+      fidCount=0; renderFidelity(false);
+      fb.innerHTML="Benefício resgatado (exemplo) — <b>novo cartão iniciado</b>, zerado e pronto pra carimbar de novo.";
+      ofb.textContent="";
+      toast("Benefício resgatado — novo cartão fidelidade iniciado");
+      return;
+    }
+    fidCount++; renderFidelity(true);
+    if(fidCount>=FID_TOTAL){
+      fb.innerHTML="<b>Selinho carimbado — cartão completo!</b> Benefício liberado pro cliente.";
+      toast("Cartão fidelidade completo — benefício liberado");
+    } else {
+      fb.innerHTML="<b>Selinho carimbado!</b> Agora são "+fidCount+" de "+FID_TOTAL+".";
+      toast("Selinho de fidelidade carimbado ("+fidCount+"/"+FID_TOTAL+")");
+    }
+    ofb.textContent = source==="dono" ? "Selo validado pela casa — o cartão do cliente atualizou na hora." : "";
+  }
+  document.getElementById("fid-simulate").addEventListener("click",function(){ fidStamp("cliente"); });
+  document.getElementById("fid-owner-validate").addEventListener("click",function(){ fidStamp("dono"); });
+  document.querySelectorAll("[data-fid-validate]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      var row=btn.closest("[data-fid-near]");
+      var n=parseInt(row.getAttribute("data-fid-near"),10);
+      if(n>=FID_TOTAL) return;
+      n++; row.setAttribute("data-fid-near",String(n));
+      row.querySelector(".fid-count").textContent = n>=FID_TOTAL ? "8 de 8 — prêmio liberado (exemplo)" : n+" de 8 selinhos";
+      if(n>=FID_TOTAL){ btn.disabled=true; btn.textContent="Prêmio liberado"; }
+      toast(n>=FID_TOTAL ? "Cliente completou o cartão — prêmio liberado (exemplo)" : "Selo validado ("+n+"/"+FID_TOTAL+")");
+    });
+  });
+  function resetFidelity(){
+    fidCount=FID_START; renderFidelity(false);
+    document.getElementById("fid-feedback").innerHTML="Na demonstração o cartão já começa com alguns selinhos carimbados. Toque no botão e veja carimbar.";
+    document.getElementById("fid-owner-feedback").textContent="";
+    document.querySelectorAll("[data-fid-near]").forEach(function(row,i){
+      var start=[7,6,6][i]||6;
+      row.setAttribute("data-fid-near",String(start));
+      row.querySelector(".fid-count").textContent=start+" de 8 selinhos";
+      var b=row.querySelector("[data-fid-validate]"); b.disabled=false; b.textContent="Validar selo";
+    });
+  }
+  renderFidelity(false);
+
   /* ---------------- reset / init ---------------- */
   function resetAll(){
     seed();
@@ -1248,6 +1396,7 @@
     document.getElementById("manual-panel").classList.remove("open");
     document.getElementById("block-panel").classList.remove("open");
     showOwnerTab("agenda");
+    resetFidelity();
     renderServices(); renderOwner(); renderWhats(false); setStep(1);
     showView("cliente");
     toast("Apresentação reiniciada");
